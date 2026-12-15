@@ -107,6 +107,19 @@
 
   // ---------- 옆모습 (오른쪽을 봄) : 직접 그린 측면 도트 ----------
   // 머리 : 앞/옆/뒤가 같은 크기(폭 18, 높이 17)가 되도록 정면 비율을 따름
+  // 정면 도트처럼 색이 조금씩 섞이도록 (같은 자리는 항상 같은 색)
+  const TEX = { n: ['N', 'B'], p: ['P', 'q'], h: ['k', 'H'], c: ['p', 'k'], P: ['k', 'c'], N: ['n', 'n'] };
+  function texR(g, ox, oy) {
+    return (x, y, w, h, col) => {
+      const alt = TEX[col];
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        let cc = col;
+        if (alt) { const v = (((x + i) * 73856093) ^ ((y + j) * 19349663)) & 15; if (v === 0) cc = alt[0]; else if (v === 1) cc = alt[1]; }
+        g.fillStyle = PAL[cc]; g.fillRect(x + i + ox, y + j + oy, 1, 1);
+      }
+    };
+  }
+
   function drawHead(R) {
     // 뒤통수 곱슬머리
     R(1, 8, 10, 9, 'h');
@@ -127,8 +140,12 @@
     R(11, 7, 10, 2, 'k'); R(12, 8, 8, 1, 'P');             // 앞으로 나온 챙
   }
 
-  function drawTorso(R, a) {
+  function drawTorso(R, a, free) {
     R(3, 17, 12, 14, 'n'); R(1, 17, 4, 5, 'N'); R(4, 17, 9, 1, 'B'); R(14, 18, 1, 13, 'N');
+    if (free) {                                            // 손을 뺀 상태 : 소매 없이 몸통만
+      R(3, 31, 13, 1, 'w'); R(3, 32, 13, 1, 'x');
+      return;
+    }
     // 소매 (주머니에 손) : 흰 줄 3개
     R(5 + a, 18, 7, 12, 'n'); R(5 + a, 18, 1, 12, 'N'); R(11 + a, 18, 1, 12, 'N');
     R(6 + a, 19, 1, 10, 'w'); R(8 + a, 19, 1, 10, 'w'); R(10 + a, 19, 1, 10, 'w');
@@ -153,12 +170,18 @@
   function buildSide(o) {
     const [c, g] = newC();
     const B = o.bob || 0;
-    const mk = (oy) => (x, y, w, h, col) => { g.fillStyle = PAL[col]; g.fillRect(x + OX, y + PADY + oy, w, h); };
-    const R0 = mk(0), RB = mk(B);
+    const R0 = texR(g, OX, PADY), RB = texR(g, OX, PADY + B);
     R0(3, 33, 12, 3, 'p');
     drawLeg(R0, 3, 8, o.bx, o.by, true);
     drawLeg(R0, 7, 8, o.fx, o.fy, false);
-    drawTorso(RB, o.arm || 0);
+    drawTorso(RB, o.arm || 0, o.free);
+    if (o.free) {                                          // 점프 : 손을 주머니에서 빼고 팔을 휘젓는 모습
+      const stripe = (x, y, w, h) => RB(x, y, w, h, 'w');
+      RB(9, 17, 9, 4, 'n'); RB(9, 17, 9, 1, 'B'); RB(9, 20, 9, 1, 'N'); stripe(10, 18, 7, 1); stripe(10, 19, 7, 1);
+      RB(18, 17, 3, 4, 's'); RB(18, 20, 3, 1, 'P');       // 앞으로 뻗은 팔 + 손
+      RB(0, 20, 7, 4, 'N'); RB(0, 20, 7, 1, 'n'); stripe(1, 21, 6, 1); stripe(1, 22, 6, 1);
+      RB(-3, 21, 3, 4, 's'); RB(-3, 24, 3, 1, 'P');       // 뒤로 젖힌 팔 + 손
+    }
     drawHead(RB);
     return ol(c);
   }
@@ -203,7 +226,7 @@
     // 엎드린 모습(옆에서 본 모습) : 몸은 수평, 머리는 바닥에 가깝게 앞을 봄
     const [c, g] = newC();
     const ox = 3, G = PADY + H - 12;               // G : 몸 윗면
-    const R = (x, y, w, h, col) => { g.fillStyle = PAL[col]; g.fillRect(x + ox, y + G, w, h); };
+    const R = texR(g, ox, G);
     // 신발 (밑창이 위를 향함)
     R(0, 1, 7, 10, 'k'); R(0, 1, 1, 10, 'o'); R(1, 2, 4, 1, 'q');
     // 바지
@@ -216,7 +239,7 @@
     R(26, 7, 9, 4, 'N'); R(26, 8, 8, 3, 'n');
     // 머리 : 몸과 일직선으로 앞을 봄 (목이 꺾이지 않게 낮게)
     const H0 = 36;
-    const Rh = (x, y, w, h, col) => { g.fillStyle = PAL[col]; g.fillRect(x + H0 + ox - 4, y + G - 1, w, h); };
+    const Rh = texR(g, H0 + ox - 4, G - 1);
     Rh(1, 6, 10, 9, 'h'); Rh(0, 8, 2, 5, 'h'); Rh(2, 9, 3, 1, 'H'); Rh(4, 12, 3, 1, 'H');
     Rh(11, 6, 5, 7, 's'); Rh(10, 6, 6, 1, 'h');
     Rh(9, 7, 8, 3, 'g'); Rh(10, 7, 4, 1, 'G'); Rh(17, 9, 1, 1, 's');
@@ -228,7 +251,7 @@
 
   // 표지판용 작은 점프 그림 : 점프 프레임을 1/2 로 줄임
   SPR.miniJump = function () {
-    const src = buildSide({ bx: -3, by: -2, fx: 3, fy: -3, bob: 0 });
+    const src = buildSide({ bx: -3, by: -2, fx: 3, fy: -3, bob: 0, free: true });
     const sx = OX - 2, sw = 22, sh = 52;
     const out = cv(sw >> 1, sh >> 1), og = g2(out);
     og.imageSmoothingEnabled = false;
@@ -248,7 +271,7 @@
       { bx: 3, by: 0, fx: -3, fy: 0, bob: 0 },
       { bx: 0, by: 0, fx: 0, fy: -2, bob: 1 },
     ].map((o) => both(buildSide(o)));
-    P.jump = [both(buildSide({ bx: -3, by: -2, fx: 3, fy: -3, bob: 0 }))];
+    P.jump = [both(buildSide({ bx: -3, by: -2, fx: 3, fy: -3, bob: 0, free: true }))];
     P.climb = [buildBack({ al: 6, ar: 12, ll: -2, lr: 0 }), buildBack({ al: 12, ar: 6, ll: 0, lr: -2 })];
     SPR.playerAnchor = { x: OX + (W >> 1), y: PADY + H };
   };
