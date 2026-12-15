@@ -363,7 +363,7 @@
     const side = P.face > 0 ? 'r' : 'l';
     if (mode === 'enter' || mode === 'leave' || mode === 'wipeIn' || mode === 'wipeOut') return A.jump[0].r;
     if (P.climb) return A.climb[Math.floor(P.climbAnim / 7) % 4];
-    if (!P.grounded) return A.walk[1][side];
+    if (!P.grounded) return A.jump[0][side];
     if (P.crouch) return A.prone[Math.floor(tick / 30) % 2][side];
     if (P.vx !== 0) return A.walk[Math.floor(P.walkT / 7) % 4][side];
     return A.idle[Math.floor(tick / 30) % 2];
