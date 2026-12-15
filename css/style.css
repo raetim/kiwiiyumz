@@ -59,20 +59,20 @@ canvas {
 /* ---------- 작품 플레이어 창 ---------- */
 #trackwin { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(8, 4, 24, 0.72); }
 #trackwin[hidden] { display: none; }
-#trackwin .tw-box { width: min(760px, 94vw); max-height: 94vh; overflow: auto; background: #120a30; border: 4px solid #f42b83; box-shadow: 0 0 0 4px #120a30, 0 0 0 8px #24dfd9, 8px 8px 0 8px rgba(0, 0, 0, 0.5); color: #fff; font-family: 'RoundedFixedsys', monospace; }
-#trackwin .tw-bar { display: flex; align-items: center; justify-content: space-between; background: #f42b83; color: #fff; padding: 6px 10px; font-size: 18px; letter-spacing: 1px; }
+#trackwin .tw-box { width: min(760px, 94vw); max-height: 94vh; overflow: auto; background: #120a30; border: 4px solid #f42b83; box-shadow: 0 0 0 4px #120a30, 0 0 0 8px #24dfd9, 8px 8px 0 8px rgba(0, 0, 0, 0.5); color: #fff; font-family: 'RoundedFixedsys', monospace; -webkit-font-smoothing: none; font-smooth: never; }
+#trackwin .tw-bar { display: flex; align-items: center; justify-content: space-between; background: #f42b83; color: #fff; padding: 6px 10px; font-size: 16px; letter-spacing: 1px; }
 #trackwin .tw-x { font: inherit; background: #120a30; color: #24dfd9; border: 2px solid #24dfd9; width: 28px; height: 28px; cursor: pointer; padding: 0; }
 #trackwin .tw-body { display: flex; gap: 14px; padding: 14px; flex-wrap: wrap; }
 #trackwin .tw-screen { flex: 1 1 380px; background: #000; border: 4px solid #24dfd9; box-shadow: inset 0 0 0 3px #0b4f56; aspect-ratio: 16 / 9; position: relative; }
 #trackwin .tw-video, #trackwin iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 #trackwin .tw-nosig { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: repeating-linear-gradient(90deg, #c8c8c8 0 12%, #c8c800 12% 24%, #00c8c8 24% 36%, #00c800 36% 48%, #c800c8 48% 60%, #c80000 60% 72%, #0000c8 72% 84%, #101010 84% 100%); }
-#trackwin .tw-nosig span { background: #000; color: #fff; padding: 4px 12px; font-size: 22px; animation: twblink 1s steps(1) infinite; }
+#trackwin .tw-nosig span { background: #000; color: #fff; padding: 4px 12px; font-size: 32px; animation: twblink 1s steps(1) infinite; }
 @keyframes twblink { 50% { opacity: 0.2; } }
 #trackwin .tw-info { flex: 1 1 220px; min-width: 200px; }
-#trackwin .tw-name { color: #fff27a; font-size: 22px; margin-bottom: 10px; }
-#trackwin .tw-desc { color: #e8fffe; font-size: 16px; line-height: 1.5; white-space: pre-wrap; }
+#trackwin .tw-name { color: #fff27a; font-size: 16px; margin-bottom: 10px; }
+#trackwin .tw-desc { color: #e8fffe; font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
 #trackwin .tw-btns { display: flex; gap: 12px; padding: 0 14px 10px; justify-content: flex-end; }
-#trackwin .tw-btns button { font: inherit; font-size: 18px; padding: 8px 18px; background: #24dfd9; color: #06323a; border: 0; box-shadow: 0 4px 0 #118c91; cursor: pointer; }
+#trackwin .tw-btns button { font: inherit; font-size: 16px; padding: 8px 18px; background: #24dfd9; color: #06323a; border: 0; box-shadow: 0 4px 0 #118c91; cursor: pointer; }
 #trackwin .tw-btns button:disabled { background: #5b6b78; color: #cfd8dc; box-shadow: 0 4px 0 #3a4650; cursor: default; }
 #trackwin .tw-btns .tw-close { background: #f42b83; color: #fff; box-shadow: 0 4px 0 #a01856; }
-#trackwin .tw-help { text-align: center; color: #8f86b8; font-size: 14px; padding: 0 0 12px; }
+#trackwin .tw-help { text-align: center; color: #8f86b8; font-size: 12px; padding: 0 0 12px; }
