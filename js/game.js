@@ -243,7 +243,7 @@
         if (tick - k.at > KIWI_RESPAWN && !(Math.abs(k.x - P.x) < HW + 20 && k.y + 20 > t && k.y - 20 < P.y)) k.got = false;
         continue;
       }
-      if (Math.abs(k.x - P.x) < HW + 7 && k.y + 7 > t && k.y - 7 < P.y) {
+      if (Math.abs(k.x - P.x) < HW + 14 && k.y + 14 > t && k.y - 14 < P.y + 4) {
         k.got = true;
         k.at = tick;
         kiwiCount++;
