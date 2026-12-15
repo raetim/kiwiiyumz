@@ -381,7 +381,8 @@
 
   function render() {
     const sx = cam.x, sy = cam.y;
-    if (World.theme === 'cave') BG.drawCave(ctx, VW, VH, sx, sy, tick, World.accent);
+    if (World.theme === 'black') { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, VH); }
+    else if (World.theme === 'cave') BG.drawCave(ctx, VW, VH, sx, sy, tick, World.accent);
     else BG.draw(ctx, VW, VH, sx, sy, tick);
     ctx.drawImage(World.back, sx, sy, VW, VH, 0, 0, VW, VH);
 
@@ -401,6 +402,15 @@
     // 플레이어 (고해상도 오버레이 캔버스)
     hctx.setTransform(1, 0, 0, 1, 0, 0);
     hctx.clearRect(0, 0, hi.width, hi.height);
+    if (World.profile && SPR.playerImg) {
+      const pr = World.profile, im = SPR.playerImg[pr.img];
+      if (im && im.width) {
+        const h = pr.h, w = (im.width * h) / im.height;
+        hctx.setTransform(SDEV, 0, 0, SDEV, 0, 0);
+        hctx.imageSmoothingEnabled = true; hctx.imageSmoothingQuality = 'high';
+        hctx.drawImage(im, pr.x - sx - w / 2, pr.y - sy - h / 2, w, h);
+      }
+    }
     const fr = playerFrame();
     if (fr && fr.img && fr.img.width && !(P.blink > 0 && Math.floor(P.blink / 3) % 2 === 0)) {
       const w = fr.img.width * SPR.PK, h = fr.img.height * SPR.PK;
@@ -420,7 +430,7 @@
     ctx.drawImage(World.front, sx, sy, VW, VH, 0, 0, VW, VH);
 
     // 맵 글자 (섹션 맵)
-    (World.labels || []).forEach((l) => PX.drawText(ctx, l.text, Math.round(l.x - sx), Math.round(l.y - sy), { align: 'center', color: l.color, outline: l.outline, size: l.size }));
+    (World.labels || []).forEach((l) => PX.drawText(ctx, l.text, Math.round(l.x - sx), Math.round(l.y - sy), { align: l.align || 'center', color: l.color, outline: l.outline, size: l.size }));
 
     // 파이프 라벨
     World.pipes.forEach((pp) => {

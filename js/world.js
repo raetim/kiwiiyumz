@@ -126,7 +126,43 @@
       decor: false,
     };
   }
-  defineSection('about', 'ABOUT', PINK);
+
+  /* =======================================================
+     ABOUT : 검은 배경 / 왼쪽 2층 발판 + 사다리 / 오른쪽 PLAYER PROFILE 창
+     - 소개 문구는 아래 ABOUT_TEXT 를 고치면 됩니다 (줄바꿈은 배열로)
+     ======================================================= */
+  const ABOUT_TEXT = ['소개글을', '준비 중입니다'];
+  function defineAbout() {
+    const kiwis = [];
+    const K = kiwiTools(kiwis);
+    const F1 = 15, F2 = 7;
+    const platforms = { G: plat(0, F1, 30), U: plat(0, F2, 11) };
+    K.line(110, 200, F1 * T - 24, 3);
+    K.line(260, 440, F1 * T - 24, 4);
+    K.line(30, 150, F2 * T - 24, 4);
+    const panel = { x: 236, y: 36, w: 240, h: 168 };
+    const tx = panel.x, ty = panel.y;
+    const L = (text, x, y, color, opt) => Object.assign({ text, x: tx + x, y: ty + y, size: 16, color, align: 'left' }, opt || {});
+    const labels = [
+      L('PLAYER PROFILE', panel.w / 2, 3, '#06323a', { align: 'center' }),
+      L('NAME', 12, 28, '#24dfd9'),
+      L('kiwiiyum', 72, 28, '#ffffff'),
+      L('IMAGE', 12, 56, '#24dfd9'),
+      L('ABOUT', 92, 56, '#24dfd9'),
+    ];
+    ABOUT_TEXT.forEach((t, i) => labels.push(L(t, 92, 78 + i * 20, '#e8fffe')));
+    maps.about = {
+      id: 'about', theme: 'black', accent: PINK, W: 30 * T, H: 18 * T,
+      platforms,
+      ladders: [lad(9, F2, F1)],
+      pipes: [pipe('exit', 'EXIT', 2, F1, PINK, 'main', 'about')],
+      spawn: { x: 2 * T + 24, y: F1 * T },
+      sign: null, kiwis, labels, decor: false,
+      panel,
+      profile: { img: 'f0', x: tx + 12 + 32, y: ty + 76 + 40, h: 64 }, // 사진 틀 가운데
+    };
+  }
+  defineAbout();
   defineSection('portfolio', 'PORTFOLIO', PINK);
   defineSection('contact', 'CONTACT', PINK);
   defineSection('secret', '? ? ?', PINK);
@@ -189,6 +225,8 @@
       const img = SPR.ladder(l.bottom - l.top);
       bg.drawImage(img, Math.round(l.x - (SPR.LADDER_W + 2) / 2), l.top - SPR.LADDER_EXT - 1);
     });
+    // PLAYER PROFILE 창
+    if (m.panel) bg.drawImage(SPR.panel(m.panel.w, m.panel.h), m.panel.x, m.panel.y);
     // 튜토리얼 표지판
     if (m.sign) bg.drawImage(SPR.signImg, m.sign.x, m.sign.y - SPR.signImg.height);
 
@@ -201,7 +239,7 @@
   };
 
   /* 현재 맵 전환 : World.xxx 를 그 맵 값으로 교체 */
-  const FIELDS = ['id', 'theme', 'accent', 'W', 'H', 'platforms', 'platformList', 'ladders', 'pipes', 'spawn', 'sign', 'kiwis', 'labels', 'back', 'front'];
+  const FIELDS = ['id', 'theme', 'accent', 'W', 'H', 'platforms', 'platformList', 'ladders', 'pipes', 'spawn', 'sign', 'kiwis', 'labels', 'panel', 'profile', 'back', 'front'];
   World.use = function (id) {
     const m = maps[id];
     FIELDS.forEach((f) => { World[f] = m[f]; });

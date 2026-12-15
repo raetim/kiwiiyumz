@@ -13,11 +13,12 @@
       const im = new Image();
       im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(res); };
       im.onerror = () => res();
-      im.src = 'img/p_' + n + '.png?v=31';
+      im.src = 'img/p_' + n + '.png?v=34';
       IM[n] = im;
     })));
   };
   SPR.PK = K;
+  SPR.playerImg = IM;
   const f = (n, flip) => ({ img: IM[n], flip: !!flip });
   const MJ = [".............rrrr............","..........rrrlhhhrrr.........","........hea5aaehbhkhhr.......","......r555959aa55aahhhhr.....","......r55555aah555555ehk.....",".....rh555555ahh99a9akhkr....",".....rh5355aa5kcbbeebhkkk....","....r005555aabh5abeeehlkk....","....r0000000000kbbbbehlkkrmr.","....rkkkhhhhc0hkcccebekklrm..","...rrrrrrrrheehkcccbehkhrfii.","..reeeeebbahkrrrhhhrrr8f888m.",".reeeeeeebachlrr8f24488f2848.","rceeeeeeecarrrr22f842822f48ir","rrrrrrrrrrr000m282ff2242f8frr","..q004r1hkll0rrr82222288mfq..","..r008rhllmrr000442f444f8lif.","..r00qrklmmr00004f2i4iff4frr.","...0mmgrrrr44rf4f8ifm88ffmi..","...r00ro4422244488oii8ff.r...","....r0d6444448grrnjprmo......","......ddjrrrr0onnn60no.......",".......rrnnjnnnodd6000.......","...........rdj66666600r......","...........rd1d066d600r......","...........rd1606dddd00r.....","...........rd3666dd6600r.....","........rrrrp3dddddd000......","......rr5555550njnn000r......","......r555555590000q00.......","......rh5555e5b55000rr.......","......rkoo5ekkg335ehr........",".......0000rhmk55559h........",".......rgg00he555555br.......","........kge00e555555he.......",".........59900e55555ehr......","..........el1rre555e5e2r.....","...........rr.r9beh9br1r.....","...............r5559rr1......","...............rrrere0r......","................rrrhh0r......","................r9hg00.......","................rg000r.......",".................rrrr........"];
   const MJP = ["#f8f6f4", "#a29da5", "#6f605c", "#585c6c", "#605455", "#54515a", "#3b548a", "#45506e", "#594945", "#504c56", "#4e4c57", "#4d4853", "#4a4855", "#354876", "#48454e", "#4d3c38", "#443c43", "#403e48", "#3e3437", "#333a56", "#35333a", "#312b30", "#2d2123", "#1e2b4a", "#130f1c", "#050013", "#0c0000", "#000000"];

@@ -361,6 +361,33 @@
     g.clearRect(x, y, 1, 1); g.clearRect(x + w - 1, y, 1, 1); g.clearRect(x, y + h - 1, 1, 1); g.clearRect(x + w - 1, y + h - 1, 1, 1);
   }
 
+
+  /* PLAYER PROFILE 창 (청록 테두리 / 레트로 게임 대화창) - 글자는 따로 그림 */
+  SPR.panel = function (W, H) {
+    const c = cv(W, H), g = g2(c);
+    const f = (x, y, w, h, cc) => { g.fillStyle = cc; g.fillRect(x, y, w, h); };
+    const T1 = '#24dfd9', T0 = '#8ff7f3', T2 = '#118c91', T3 = '#0b4f56';
+    f(0, 0, W, H, '#020509');
+    f(1, 1, W - 2, H - 2, T3);
+    f(2, 2, W - 4, H - 4, T1);
+    f(3, 3, W - 6, 1, T0);
+    f(4, 4, W - 8, H - 8, T2);
+    f(5, 5, W - 10, H - 10, '#04101a');
+    // 제목줄
+    f(5, 5, W - 10, 18, T1);
+    f(5, 5, W - 10, 1, T0);
+    f(5, 22, W - 10, 1, T2);
+    // 이름 아래 구분선 (점선)
+    for (let x = 12; x < W - 12; x += 4) f(x, 50, 2, 1, T2);
+    // 사진 틀
+    f(12, 76, 64, 80, T3);
+    f(13, 77, 62, 78, T1);
+    f(15, 79, 58, 74, '#071a26');
+    // 모서리 장식
+    for (const [x, y] of [[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1]]) g.clearRect(x, y, 1, 1);
+    return c;
+  };
+
   /* 조작 안내 표지판 : 왼쪽 = 방향키(이동) / 오른쪽 = 점프하는 캐릭터 + SPACE */
   SPR.sign = function () {
     const W = 96, BH = 58, H = 80; // 보드 높이 + 기둥
