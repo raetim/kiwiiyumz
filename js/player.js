@@ -158,14 +158,15 @@
     };
     // 머리 + 몸통 + 엉덩이 (위쪽은 한 덩어리)
     put(o.free ? SIDE_FREE : SIDE, 0, SW - 1, 0, LEG_A + 1, 0, B, 0, 0, SOX);
-    if (o.free) {                                              // 점프 : 손을 주머니에서 빼고 팔을 휘젓기
+    if (o.free) {                                              // 점프 : 손을 주머니에서 빼고 팔을 휘젓기 (소매 두께는 정면과 같은 3칸)
       const P1 = (x, y, ch) => { g.fillStyle = PAL[ch]; g.fillRect(x + SOX, y + PADY + B, 1, 1); };
-      const sleeve = (x0, y0, w, h) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) {
-        const stripe = (y - y0) % 2 === 0;
-        P1(x, y, stripe ? (hv(x, y) < 20 ? 'x' : 'w') : texNavy(x, y)); } };
-      const hand = (x0, y0) => { for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) P1(x0 + x, y0 + y, (y === 4 && x !== 1) ? 'P' : 's'); };
-      sleeve(12, 17, 8, 5); hand(20, 17);                      // 앞으로 뻗은 팔 + 손
-      sleeve(-3, 20, 7, 5); hand(-6, 20);                      // 뒤로 젖힌 팔 + 손
+      const blk = (x0, y0) => { for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++)
+        P1(x0 + i, y0 + j, j === 0 ? (hv(x0 + i, y0) < 20 ? 'x' : 'w') : j === 1 ? texNavy(x0 + i, y0 + 1) : 'w'); };
+      const hand = (x0, y0) => { for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) P1(x0 + i, y0 + j, (j === 2 && i === 1) ? 'P' : 's'); };
+      for (let k = 0; k < 4; k++) blk(12 + k * 2, 20 - k);        // 앞으로 올린 팔 (계단식 대각선)
+      hand(20, 15);
+      for (let k = 0; k < 3; k++) blk(1 - k * 2, 20 + k);         // 뒤로 내린 팔
+      hand(-6, 23);
     }
     // 다리 : 엉덩이에서 발끝으로 갈수록 휘어지는 두 다리 (뒷다리 -> 앞다리)
     put(ROWS, 2, 8, LEG_A + 2, H - 1, 0, 0, o.bx, o.by, SOX);
@@ -200,10 +201,11 @@
   });
   function buildBack(o) {
     const c = compose(BACK, [
+      [0, W - 1, LEG_A, LEG_A + 1, 0, 0],             // 엉덩이는 고정
+      [0, MID, LEG_A + 2, H - 1, 0, o.ll],            // 다리 (들어올려도 밑단 띠를 가리지 않게 먼저 그림)
+      [MID + 1, W - 1, LEG_A + 2, H - 1, 0, o.lr],
+      [0, W - 1, ARM_A, HEM_B, 0, 0],                 // 상의 + 밑단 흰 띠 (항상 좌우 똑같이)
       [0, W - 1, 0, HEAD_END + 0, 0, 0],
-      [0, W - 1, ARM_A, HEM_B, 0, 0],
-      [0, MID, LEG_A, H - 1, 0, o.ll],
-      [MID + 1, W - 1, LEG_A, H - 1, 0, o.lr],
     ]);
     const g = c.getContext('2d');
     const arm = (x, top, dir) => {
@@ -222,17 +224,19 @@
 
   // ---------- 엎드리기 (옆모습, 오른쪽을 봄) ----------
   function buildProne() {
-    // 엎드린 모습 : 등을 위로, 척추가 일직선. 머리는 옆모습을 눕혀서 얼굴을 바닥 쪽으로 (목이 꺾이지 않음)
+    // 엎드린 모습 : 등을 위로, 척추가 일직선. 팔은 몸 옆에 붙이고(몸통 두께 18), 머리는 옆모습을 눕혀 이어 붙임
     const [c, g] = newC();
     const ox = (CWD - H) >> 1, base = PADY + H;
-    for (let y = 17; y < H; y++) for (let x = 0; x < W; x++) {   // 몸통 + 바지 + 신발 (뒷면 도트를 눕힘)
-      let ch = BACK[y][x]; if (ch === '.') continue;
-      g.fillStyle = PAL[ch]; g.fillRect(ox + (H - 1 - y), base - 16 + x, 1, 1);
+    for (let y = 17; y < H; y++) for (let x = 0; x < W; x++) {
+      let ch = BACK[y][x];
+      if (ch === '.' && y >= 17 && y <= 30 && x >= 0 && x < W) ch = texNavy(x, y);   // 팔 자리를 몸통으로 채움
+      if (ch === '.') continue;
+      g.fillStyle = PAL[ch]; g.fillRect(ox + (H - 1 - y), base - W + x, 1, 1);
     }
-    const HH = HEAD_END + 1;
-    for (let y = 0; y < HH; y++) for (let x = 0; x < SW; x++) {  // 머리 (옆모습을 시계방향으로 눕힘)
+    const HH = HEAD_END + 1, HW = 19;                              // 머리 : 챙 끝은 잘라서 몸과 같은 두께
+    for (let y = 0; y < HH; y++) for (let x = 0; x < HW; x++) {
       const ch = SIDE[y][x]; if (!ch || ch === '.') continue;
-      g.fillStyle = PAL[ch]; g.fillRect(ox + (H - 1 - 17) + 1 + (HH - 1 - y), base - SW + x, 1, 1);
+      g.fillStyle = PAL[ch]; g.fillRect(ox + (H - 1 - 17) + 1 + (HH - 1 - y), base - HW + x, 1, 1);
     }
     return ol(c);
   }
