@@ -126,6 +126,12 @@
       const blk = rows[y].slice(3, 14);
       for (let i = 0; i < blk.length; i++) rows[y][5 + i] = blk[i];
     }
+    for (let y = 3; y <= 8; y++) {                             // 모자 라벨은 얼굴을 따라 앞쪽(오른쪽) 가장자리로
+      const xs = [];
+      for (let x = 0; x < rows[y].length; x++) if (rows[y][x] === 'w' || rows[y][x] === 'o') xs.push(x);
+      xs.forEach((x) => { rows[y][x] = 'g'; });
+      xs.slice(0, 3).forEach((x) => { if (rows[y][x + 4] && rows[y][x + 4] !== '.') rows[y][x + 4] = 'w'; });
+    }
     for (let x = 14; x < W + pad; x++) { rows[7][x] = 'k'; rows[8][x] = x > 15 ? 'P' : rows[8][x]; }  // 챙
     for (let y = 45; y < H; y++) {                             // 신발 앞코
       let lc = rows[y].length - 1; while (lc > 0 && rows[y][lc] === '.') lc--;
@@ -134,7 +140,7 @@
     return rows.map((r) => r.join(''));
   })();
   const SIDE_FREE = SIDE.map((r, y) => (y >= 17 && y <= 30)
-    ? r.split('').map((ch, x) => ((x <= 2 || (x >= 15 && x < W)) ? '.' : ch)).join('') : r);
+    ? r.split('').map((ch, x) => ((x <= 2 || (x >= 15 && x < W)) && ch !== '.' ? texNavy(x, y) : ch)).join('') : r);
   const SW = SIDE[0].length, SOX = (CWD - SW) >> 1;
   function buildSide(o) {
     const [c, g] = newC();
@@ -155,8 +161,8 @@
     if (o.free) {                                              // 점프 : 손을 주머니에서 빼고 팔을 휘젓기
       const P1 = (x, y, ch) => { g.fillStyle = PAL[ch]; g.fillRect(x + SOX, y + PADY + B, 1, 1); };
       const sleeve = (x0, y0, w, h) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) {
-        const edge = (y === y0 || y === y0 + h - 1);
-        P1(x, y, edge ? (hv(x, y) < 25 ? 'x' : 'w') : texNavy(x, y)); } };
+        const stripe = (y - y0) % 2 === 0;
+        P1(x, y, stripe ? (hv(x, y) < 20 ? 'x' : 'w') : texNavy(x, y)); } };
       const hand = (x0, y0) => { for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) P1(x0 + x, y0 + y, (y === 4 && x !== 1) ? 'P' : 's'); };
       sleeve(12, 17, 8, 5); hand(20, 17);                      // 앞으로 뻗은 팔 + 손
       sleeve(-3, 20, 7, 5); hand(-6, 20);                      // 뒤로 젖힌 팔 + 손
