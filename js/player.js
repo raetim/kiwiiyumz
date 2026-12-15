@@ -142,8 +142,8 @@
   const SIDE_FREE = SIDE.map((r, y) => (y >= 17 && y <= 30)
     ? r.split('').map((ch, x) => {
       if (ch === '.') return ch;
-      const arm = x <= 4 || (x >= 13 && x < W) || 'wxGqo'.includes(ch);   // 주머니 팔과 흰 줄을 전부 지우고 몸통 질감으로
-      return arm ? texNavy(x, y) : ch;
+      if (x <= 2 || (x >= 15 && x < W)) return '.';                         // 몸 옆에 붙은 팔은 완전히 지움 (덮지 않음)
+      return 'wxGqo'.includes(ch) ? texNavy(x, y) : ch;                     // 몸통 안쪽 흰 줄도 지움
     }).join('') : r);
   const SW = SIDE[0].length, SOX = (CWD - SW) >> 1;
   function buildSide(o) {
