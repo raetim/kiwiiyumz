@@ -128,11 +128,13 @@
 
   function backRows() {
     return ROWS.map((r, y) => {
-      if (y < 13 || y > 24) return r;
       let o = '';
       for (let x = 0; x < r.length; x++) {
         const ch = r[x];
-        if (x >= 5 && x <= 21 && 'gGmswxqpcP'.includes(ch)) o += ((x * 13 + y * 7) % 11 === 0 ? 'H' : 'h');
+        if (y <= 12 && 'woxG'.includes(ch)) o += 'c';                      // 뒤에는 모자 라벨 없음
+        else if (y >= 13 && y <= 24 && x >= 5 && x <= 21 && 'gGmswxqpcP'.includes(ch)) o += ((x * 13 + y * 7) % 11 === 0 ? 'H' : 'h');
+        else if (y >= 25 && y <= 28 && x >= 7 && x <= 19 && ch === 's') o += 'N'; // 뒷목은 후드로 덮기
+        else if (y >= 25 && y <= 45 && x >= 6 && x <= 20 && ch !== '.' && !'nNB'.includes(ch)) o += ((x * 5 + y) % 7 === 0 ? 'N' : 'n'); // 지퍼/주머니 없음
         else o += ch;
       }
       return o;
@@ -185,7 +187,7 @@
     P.idle = [ol(compose(ROWS, [full(0)])),
               ol(compose(ROWS, [[0, W - 1, 0, 45, 0, 1], [0, W - 1, 46, H - 1, 0, 0]]))];
     // 숙이기 : 바지 중간을 접어 키를 줄임
-    const sq = ROWS.slice(0, 53).concat(ROWS.slice(63));
+    const sq = ROWS.slice(0, 34).concat(ROWS.slice(42, 53), ROWS.slice(67));
     P.crouch = [ol(compose(sq, [[0, W - 1, 0, sq.length - 1, 0, H - sq.length]]))];
     const walk = (up, bob) => {
       const parts = [[0, W - 1, 0, LEG_A - 1, 0, bob]];
