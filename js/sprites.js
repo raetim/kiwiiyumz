@@ -673,24 +673,27 @@
   };
 
 
-  /* ? 블록 : 18x18 */
-  function qBlock(state) {
+  /* ? 블록 : 18x18 / 굵은 ? 를 가운데에 */
+  const Q_GLYPH = ['.######.', '########', '###..###', '###..###', '.....###', '...####.', '..###...', '..###...', '........', '..###...', '..###...'];
+  function qBlock(state, shade) {
     const c = cv(18, 18), g = g2(c);
     const f = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
     const hit = state === 'hit';
-    const O = hit ? '#3a2a22' : '#5a2d0c', B = hit ? '#8a6d58' : '#f4b62a', HI = hit ? '#a78b74' : '#ffe27a', LO = hit ? '#6e533f' : '#c47d10';
+    const bodies = ['#f4b62a', '#ffd84e', '#e8a010'];
+    const O = hit ? '#3a2a22' : '#5a2d0c', B = hit ? '#8a6d58' : bodies[shade || 0], HI = hit ? '#a78b74' : '#fff0a0', LO = hit ? '#6e533f' : '#c47d10';
     f(0, 0, 18, 18, O);
     f(1, 1, 16, 16, B);
     f(1, 1, 16, 1, HI); f(1, 1, 1, 16, HI);
     f(1, 16, 16, 1, LO); f(16, 1, 1, 16, LO);
-    for (const [x, y] of [[3, 3], [14, 3], [3, 14], [14, 14]]) f(x, y, 1, 1, O);
+    for (const [x, y] of [[2, 2], [15, 2], [2, 15], [15, 15]]) f(x, y, 1, 1, O);
     if (!hit) {
-      const q = ['.###.', '#...#', '....#', '..##.', '..#..', '.....', '..#..'];
-      q.forEach((row, j) => { for (let i = 0; i < 5; i++) if (row[i] === '#') { f(6 + i + 1, 4 + j + 1, 1, 1, LO); f(6 + i, 4 + j, 1, 1, O); } });
+      const x0 = 5, y0 = 4;
+      Q_GLYPH.forEach((row, j) => { for (let i = 0; i < 8; i++) if (row[i] === '#') for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) f(x0 + i + dx, y0 + j + dy, 1, 1, O); });
+      Q_GLYPH.forEach((row, j) => { for (let i = 0; i < 8; i++) if (row[i] === '#') f(x0 + i, y0 + j, 1, 1, j < 3 ? '#ffffff' : '#fff6c8'); });
     }
     return c;
   }
-  SPR.buildBlock = function () { SPR.qblock = qBlock('idle'); SPR.qblockHit = qBlock('hit'); };
+  SPR.buildBlock = function () { SPR.qblockF = [0, 1, 2].map((n) => qBlock('idle', n)); SPR.qblock = SPR.qblockF[0]; SPR.qblockHit = qBlock('hit'); };
 
 
   /* 키위 파르페 / 키위 주스 아이템 */

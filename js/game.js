@@ -626,8 +626,8 @@
       ctx.drawImage(img, Math.round(b.x - img.width / 2 - sx), Math.round(b.y - img.height - sy + 1));
     }
     for (const b of blocks) {
-      const img = b.st === 'hit' ? SPR.qblockHit : SPR.qblock;
-      const bob = b.bump > 0 ? -Math.round(Math.sin((b.bump / 6) * Math.PI) * 5) : 0;
+      const img = b.st === 'hit' ? SPR.qblockHit : SPR.qblockF[[0, 1, 1, 0, 2][Math.floor(tick / 7) % 5]];
+      const bob = b.bump > 0 ? -Math.round(Math.sin((b.bump / 6) * Math.PI) * 5) : (b.st === 'idle' ? Math.round(Math.sin(tick / 14) * 2) : 0);
       ctx.drawImage(img, Math.round(b.x - 9 - sx), Math.round(b.y - 18 - sy + bob));
     }
     for (const f of foods) {
