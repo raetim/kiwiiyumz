@@ -112,6 +112,13 @@
           if (!best || s.y < best.y) best = s;
         }
       }
+      // ? 블록 윗면도 올라설 수 있음
+      for (const b of blocks) {
+        const bt = b.y - 18;
+        if (P.x + HW - 3 > b.x - 9 && P.x - HW + 3 < b.x + 9 && prev <= bt + 0.001 && P.y >= bt) {
+          if (!best || bt < best.y) best = { y: bt };
+        }
+      }
       if (best) {
         if (P.vy > 2.5 && !P.climb) Snd.land();
         P.y = best.y;
@@ -845,7 +852,7 @@
     }
     for (const b of blocks) {
       const img = b.st === 'hit' ? SPR.qblockHit : SPR.qblockF[[0, 1, 1, 0, 2][Math.floor(tick / 7) % 5]];
-      const bob = b.bump > 0 ? -Math.round(Math.sin((b.bump / 6) * Math.PI) * 5) : (b.st === 'idle' ? Math.round(Math.sin(tick / 14) * 2) : 0);
+      const bob = b.bump > 0 ? -Math.round(Math.sin((b.bump / 6) * Math.PI) * 5) : 0;
       ctx.drawImage(img, Math.round(b.x - 9 - sx), Math.round(b.y - 18 - sy + bob));
     }
     for (const f of foods) {
@@ -954,7 +961,7 @@
     ctx.strokeRect(vx + 0.5, vy + 0.5, Math.min(Math.round(VW * sc), mp.width - 4), Math.min(Math.round(VH * sc), mp.height - 4));
     // 내 위치 (깜빡임)
     if (Math.floor(tick / 15) % 2 === 0) {
-      ctx.fillStyle = '#fff27a';
+      ctx.fillStyle = '#4dff2a';
       ctx.fillRect(x0 + 2 + Math.round(P.x * sc) - 1, y0 + 2 + Math.round((P.y - 20) * sc) - 1, 3, 3);
     }
   }
