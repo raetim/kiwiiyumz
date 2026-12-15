@@ -857,7 +857,7 @@
     for (const d of drops) {
       if (d.x < sx - 20 || d.x > sx + VW + 20) continue;
       const im = d.kind === 'poop' ? (d.landed ? SPR.poopSplat : SPR.poopDrop) : SPR.cake;
-      const blink = d.landed && tick - d.t0 > 720 && Math.floor(tick / 6) % 2;
+      const blink = d.kind === 'cake' && d.landed && tick - d.t0 > 720 && Math.floor(tick / 6) % 2;
       if (!blink) ctx.drawImage(im, Math.round(d.x - im.width / 2 - sx), Math.round(d.y - im.height - sy + (d.kind === 'cake' && d.landed ? Math.round(Math.sin(tick / 12) * 1) : 0)));
     }
     for (const p of pelicans) {

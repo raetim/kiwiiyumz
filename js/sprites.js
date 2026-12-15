@@ -900,21 +900,10 @@
 
   /* 새똥 / 키위케이크 */
   function poopDrop() {
-    const c = cv(16, 16), g = g2(c);
+    const c = cv(14, 12), g = g2(c);
     const f = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-    const B = '#8a5a2b', D = '#6b4220', H = '#b27a3e';
-    f(7, 0, 2, 2, B); f(6, 2, 4, 2, B);                 // 꼭대기
-    f(4, 4, 8, 3, B); f(3, 7, 10, 3, B); f(1, 10, 14, 4, B); // 세 단 똥
-    f(4, 4, 8, 1, H); f(3, 7, 10, 1, H); f(1, 10, 14, 1, H); // 단마다 윗면 하이라이트
-    f(4, 6, 8, 1, D); f(3, 9, 10, 1, D); f(1, 13, 14, 1, D); // 단 아래 그림자
-    return PX.outline(c, '#3a2412');
-  }
-  function poopSplat() {
-    const c = cv(18, 9), g = g2(c);
-    const f = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-    const B = '#8a5a2b', D = '#6b4220', H = '#b27a3e';
-    f(7, 0, 4, 2, B); f(5, 2, 8, 2, B); f(2, 4, 14, 3, B); f(0, 7, 18, 1, B);
-    f(5, 2, 8, 1, H); f(2, 4, 14, 1, H); f(0, 7, 18, 1, D); f(3, 6, 12, 1, D);
+    const B = '#8a5a2b';
+    f(6, 0, 2, 2, B); f(4, 2, 6, 3, B); f(2, 5, 10, 3, B); f(0, 8, 14, 4, B);
     return PX.outline(c, '#3a2412');
   }
   function kiwiCake() {
@@ -929,7 +918,7 @@
     f(11, 0, 2, 3, '#e8344a'); f(12, 0, 1, 1, '#3d9a2a'); // 체리
     return PX.outline(c, '#2e4a3a');
   }
-  SPR.buildDrops = function () { SPR.poopDrop = poopDrop(); SPR.poopSplat = poopSplat(); SPR.cake = kiwiCake(); };
+  SPR.buildDrops = function () { SPR.poopDrop = poopDrop(); SPR.poopSplat = SPR.poopDrop; SPR.cake = kiwiCake(); };
 
   SPR.build = function () {
     SPR.kiwiBase = kiwiBase();
