@@ -23,7 +23,7 @@
   const STEP = 1000 / 60;
   const KB_T = 52; // 넉백 지속 틱
   const birds = [];
-  const blocks = [], pops = [], foods = [], ghosts = [], streaks = [], puffs = [], hyraxes = [], pelicans = [];
+  const blocks = [], pops = [], foods = [], ghosts = [], streaks = [], puffs = [], hyraxes = [], pelicans = [], drops = [];
   let hyraxTimer = 900, pelicanTimer = 600;
   let foodTimer = 600, foodMap = '';
   const BIG = 2, FOOD = { parfait: { cost: 30, ticks: 720 }, bingsu: { cost: 50, ticks: 720 }, juice: { cost: 10, ticks: 600 } };
@@ -45,7 +45,7 @@
   const P = {
     x: 0, y: 0, vx: 0, vy: 0, face: 1, grounded: false, crouch: false,
     coyote: 0, jbuf: 0, climb: null, climbCd: 0, climbAnim: 0, walkT: 0,
-    safe: { x: 0, y: 0 }, blink: 0, sink: 0, wasGrounded: false, kb: 0, kbvx: 0, big: 0, fast: 0, hijump: 0, toast: 0, toastTxt: '',
+    safe: { x: 0, y: 0 }, blink: 0, sink: 0, wasGrounded: false, kb: 0, kbvx: 0, big: 0, fast: 0, hijump: 0, slow: 0, toast: 0, toastTxt: '',
   };
   let needRelease = false; // 파이프에서 막 나왔을 때 ↓ 를 한 번 떼야 다시 들어감
   let activePipe = null;
@@ -53,7 +53,7 @@
   const fx = []; // 스파클
   let hintPipe = null;
 
-  window.__game = { pelicans, spawnPelican, hyraxes, spawnHyrax, setKiwi(n) { kiwiCount = n; }, P, cam, foods, spawnFood, birds, spawnBird, blocks, spawnBlock, get mode() { return mode; }, get kiwi() { return kiwiCount; }, keys };
+  window.__game = { drops, pelicans, spawnPelican, hyraxes, spawnHyrax, setKiwi(n) { kiwiCount = n; }, P, cam, foods, spawnFood, birds, spawnBird, blocks, spawnBlock, get mode() { return mode; }, get kiwi() { return kiwiCount; }, keys };
 
   /* ---------- 리사이즈 : 정수 배율(기기 픽셀 기준)로 꽉 채움 ---------- */
   function resize() {
@@ -307,7 +307,7 @@
     const np = {
       x: dir > 0 ? cam.x - 40 : cam.x + VW + 40,
       y: 0, base: 0, dir, st: 'fly', t: 0, born: tick, vx: 0, vy: 0,
-      ph: Math.random() * 6, carry: false, target: null, wantDive: Math.random() < 0.7, dived: false,
+      ph: Math.random() * 6, drops: Math.random() < 0.8 ? 1 + Math.floor(Math.random() * 2) : 0,
     };
     initPelican(np);
     pelicans.push(np);
@@ -334,50 +334,54 @@
         if (p.t > 140 || p.y > World.H + 60) pelicans.splice(i, 1);
         continue;
       }
-      // 키위 낚아채기
-      if (p.st === 'fly' && p.wantDive && !p.dived && p.t > 30) {
-        let best = null, bd = 1e9;
-        for (const k of World.kiwis) {
-          if (k.got) continue;
-          const dx = (k.x - p.x) * p.dir;
-          if (dx < 40 || dx > 260 || k.y < p.y + 20 || k.y > p.y + 190) continue;
-          if (k.y < cam.y || k.y > cam.y + VH || k.x < cam.x - 10 || k.x > cam.x + VW + 10) continue;
-          if (dx < bd) { bd = dx; best = k; }
-        }
-        if (best) { p.st = 'dive'; p.target = best; p.dived = true; }
-      }
-      if (p.st === 'dive') {
-        const k = p.target;
-        if (k.got) { p.st = 'fly'; p.target = null; }
-        else {
-          const dx = k.x - p.x, dy = k.y - 6 - p.y, d = Math.hypot(dx, dy) || 1;
-          p.x += (dx / d) * 2.6; p.y += (dy / d) * 2.6; p.dir = dx >= 0 ? 1 : -1;
-          if (d < 8) { k.got = true; k.at = tick; p.carry = true; p.st = 'fly'; p.target = null; fx.push({ x: k.x, y: k.y, t: 0 }); Snd.pop(); }
-        }
-      } else {
-        p.x += p.dir * 1.25;
-        const want = p.base + Math.sin(p.t / 55 + p.ph) * 16;
-        p.y += (want - p.y) * 0.03;
+      p.x += p.dir * 1.25;
+      p.y += (p.base + Math.sin(p.t / 55 + p.ph) * 16 - p.y) * 0.03;
+      // 날아다니다 랜덤 아이템을 떨구고 감
+      if (p.drops > 0 && p.t > 40 && p.x > cam.x + 40 && p.x < cam.x + VW - 40 && Math.random() < 0.012) {
+        p.drops--;
+        drops.push({ x: p.x, y: p.y + 6, vy: 0, kind: Math.random() < 0.5 ? 'poop' : 'cake', landed: false, born: tick });
       }
       if ((p.dir > 0 && p.x > cam.x + VW + 120) || (p.dir < 0 && p.x < cam.x - 120) || p.t > 1800) { pelicans.splice(i, 1); continue; }
-      if ((P.blink > 0 && !powered) || p.t < 20) continue;
+      // 플레이어를 공격하지 않음 : 위에서 밟히면 죽고, 거대화/스피드 상태에서 닿으면 날아감
+      if (p.t < 20) continue;
       const top = P.y - boxH() * SC;
       if (Math.abs(p.x - P.x) < 15 + HW * SC && P.y > p.y - 9 && top < p.y + 8) {
-        const away = P.x >= p.x ? 1 : -1;
-        const stomp = P.vy > -0.8 && P.y <= p.y + 5;
         if (powered) {
           p.st = 'blown'; p.t = 0; p.vx = (p.x >= P.x ? 1 : -1) * (6 + Math.random() * 2); p.vy = -6;
-          if (p.carry) { p.carry = false; kiwiCount++; pops.push({ x: p.x, y: p.y, vx: 0, vy: -3, t: 0 }); }
           Snd.stomp();
-        } else if (stomp) {
+        } else if (P.vy > -0.8 && P.y <= p.y + 5) {
           p.st = 'dead'; p.t = 0; p.vx = (Math.random() - 0.5) * 2; p.vy = -2;
           P.vy = keys.jump ? -5 : -3.8; P.grounded = false; P.coyote = 0;
-          if (p.carry) { p.carry = false; kiwiCount += 2; pops.push({ x: p.x, y: p.y, vx: -1, vy: -3, t: 0 }, { x: p.x, y: p.y, vx: 1, vy: -3.5, t: 0 }); }
-          fx.push({ x: p.x, y: p.y, t: 0 }); Snd.stomp(); Snd.kiwi();
-        } else {
-          P.kb = KB_T; P.kbvx = away * 5.6; P.vy = -3.6; P.grounded = false; P.climb = null; P.blink = 100; P.face = -away;
-          Snd.hurt();
+          fx.push({ x: p.x, y: p.y, t: 0 }); Snd.stomp();
         }
+      }
+    }
+  }
+
+  /* ---------- 펠리컨이 떨군 아이템 (새똥 / 키위케이크) ---------- */
+  function updateDrops() {
+    if (World.id !== 'main') { drops.length = 0; return; }
+    const SC = P.big > 0 ? BIG : 1;
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const d = drops[i];
+      if (!d.landed) {
+        const prev = d.y;
+        d.vy = Math.min(d.vy + 0.22, 5); d.y += d.vy;
+        let land = null;
+        for (const s of supports) {
+          if (d.x > s.x1 && d.x < s.x2 && prev <= s.y + 0.001 && d.y >= s.y && (!land || s.y < land.y)) land = s;
+        }
+        for (const b of blocks) {
+          const bt = b.y - 18;
+          if (d.x > b.x - 9 && d.x < b.x + 9 && prev <= bt + 0.001 && d.y >= bt && (!land || bt < land.y)) land = { y: bt };
+        }
+        if (land) { d.y = land.y; d.landed = true; d.t0 = tick; }
+        else if (d.y > World.H + 60) { drops.splice(i, 1); continue; }
+      } else if (tick - d.t0 > 900) { drops.splice(i, 1); continue; }
+      if (Math.abs(d.x - P.x) < HW * SC + 9 && P.y > d.y - 16 && P.y - boxH() * SC < d.y + 4 && (d.landed || d.vy > 0)) {
+        if (d.kind === 'poop') { P.slow = 360; Snd.deny(); fx.push({ x: d.x, y: d.y - 6, t: 0 }); }
+        else { P.fast = FOOD.juice.ticks * 2; P.hijump = FOOD.parfait.ticks * 2; Snd.power(); fx.push({ x: d.x, y: d.y - 8, t: 0 }); }
+        drops.splice(i, 1);
       }
     }
   }
@@ -460,6 +464,7 @@
     if (P.big > 0) P.big--;
     if (P.fast > 0) P.fast--;
     if (P.hijump > 0) P.hijump--;
+    if (P.slow > 0) P.slow--;
     for (let i = ghosts.length - 1; i >= 0; i--) { if (++ghosts[i].t > 16) ghosts.splice(i, 1); }
     for (let i = streaks.length - 1; i >= 0; i--) { if (++streaks[i].t > 12) streaks.splice(i, 1); }
     for (let k = puffs.length - 1; k >= 0; k--) { const p = puffs[k]; p.t++; p.x += p.vx; p.y += p.vy; p.vx *= 0.96; if (p.t > p.life) puffs.splice(k, 1); }
@@ -515,7 +520,7 @@
         P.climb = null;
         P.climbCd = 14;
         P.vy = -3.4;
-        P.vx = dir * SPEED * (P.fast > 0 ? 1.8 : 1);
+        P.vx = dir * SPEED * (P.fast > 0 ? 1.8 : 1) * (P.slow > 0 ? 0.45 : 1);
         if (dir) P.face = dir;
         Snd.jump();
       } else if (P.y <= l.top) {
@@ -545,7 +550,7 @@
 
     P.crouch = P.grounded && D && !P.kb;
     let mv = P.crouch ? 0 : dir;
-    P.vx = mv * SPEED * (P.fast > 0 ? 1.8 : 1);
+    P.vx = mv * SPEED * (P.fast > 0 ? 1.8 : 1) * (P.slow > 0 ? 0.45 : 1);
     if (mv) P.face = mv;
     if (P.kb > 0) { P.kb--; P.crouch = false; P.vx = P.kbvx * (0.35 + 0.65 * P.kb / KB_T); P.jbuf = 0; }
 
@@ -574,7 +579,7 @@
     if (P.vx) moveX(P.vx);
     moveY(P.vy);
 
-    if (P.vx && P.grounded) P.walkT += P.fast > 0 ? 1.8 : 1; else if (!P.vx) P.walkT = 0;
+    if (P.vx && P.grounded) P.walkT += (P.fast > 0 ? 1.8 : 1) * (P.slow > 0 ? 0.45 : 1); else if (!P.vx) P.walkT = 0;
 
     /* 안전 위치 기록 / 낙하 복귀 */
     if (P.grounded) {
@@ -723,7 +728,7 @@
   function update() {
     tick++;
     if (window.Tracks && Tracks.isOpen()) { /* 작품 창이 열린 동안 정지 */ }
-    else if (mode === 'play') { updatePlayer(); updateBirds(); updateHyrax(); updatePelicans(); updateBlocks(); updateFood(); }
+    else if (mode === 'play') { updatePlayer(); updateBirds(); updateHyrax(); updatePelicans(); updateDrops(); updateBlocks(); updateFood(); }
     else if (mode === 'enter') updateEnter();
     else if (mode === 'wipeIn' || mode === 'wipeOut') updateWipe();
     else if (mode === 'leave') updateLeave();
@@ -844,6 +849,12 @@
         if (Math.floor(h.t / 8) % 2 === 0) PX.drawText(ctx, '!', Math.round(h.x - sx), Math.round(h.y - im.height - 16 - sy), { align: 'center', color: '#f42b83', outline: '#fff', size: 12, thr: 100 });
       }
     }
+    for (const d of drops) {
+      if (d.x < sx - 20 || d.x > sx + VW + 20) continue;
+      const im = d.kind === 'poop' ? (d.landed ? SPR.poopSplat : SPR.poopDrop) : SPR.cake;
+      const blink = d.landed && tick - d.t0 > 720 && Math.floor(tick / 6) % 2;
+      if (!blink) ctx.drawImage(im, Math.round(d.x - im.width / 2 - sx), Math.round(d.y - im.height - sy + (d.kind === 'cake' && d.landed ? Math.round(Math.sin(tick / 12) * 1) : 0)));
+    }
     for (const p of pelicans) {
       if (p.x < sx - 70 || p.x > sx + VW + 70 || p.y < sy - 50 || p.y > sy + VH + 50) continue;
       const side = p.dir > 0 ? 'r' : 'l';
@@ -856,7 +867,6 @@
       }
       const bob = Math.round(Math.sin(p.t / 9) * 1);
       ctx.drawImage(fr[side], Math.round(p.x - (p.dir > 0 ? 20 : 40) - sx), Math.round(p.y - 18 - sy + bob));
-      if (p.carry) ctx.drawImage(SPR.kiwi[0], 0, 0, 18, 18, Math.round(p.x + p.dir * 27 - 6 - sx), Math.round(p.y - 8 - sy + bob), 12, 12);
     }
     for (const b of blocks) {
       const img = b.st === 'hit' ? SPR.qblockHit : SPR.qblockF[[0, 1, 1, 0, 2][Math.floor(tick / 7) % 5]];
@@ -941,7 +951,7 @@
     PX.drawText(ctx, 'x ' + n, 28, 5, { color: '#ffffff', outline: '#1b0a30', size: 16 });
     // 효과 남은 시간 (글자 없이 막대만)
     let hy = 28;
-    for (const [v, mx2, col] of [[P.big, FOOD.bingsu.ticks, '#f4b6d6'], [P.hijump, FOOD.parfait.ticks, '#ffd84e'], [P.fast, FOOD.juice.ticks, '#9ad44a']]) {
+    for (const [v, mx2, col] of [[P.big, FOOD.bingsu.ticks, '#f4b6d6'], [P.hijump, FOOD.parfait.ticks, '#ffd84e'], [P.fast, FOOD.juice.ticks * 2, '#9ad44a'], [P.slow, 360, '#8a5a2b']]) {
       if (v <= 0) continue;
       ctx.fillStyle = '#1b0a30'; ctx.fillRect(6, hy, 54, 7);
       ctx.fillStyle = col; ctx.fillRect(7, hy + 1, Math.round(52 * v / mx2), 5);
