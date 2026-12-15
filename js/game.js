@@ -59,6 +59,7 @@
   function resize() {
     const dpr = window.devicePixelRatio || 1;
     const dw = window.innerWidth * dpr, dh = window.innerHeight * dpr;
+    if (!(dw >= 40 && dh >= 40)) return; // 창 크기를 바꾸는 도중 0으로 잡히는 순간은 무시
     const sdev = Math.max(1, Math.round(Math.min(dw / 480, dh / 270)));
     VW = Math.ceil(dw / sdev);
     VH = Math.ceil(dh / sdev);
@@ -890,15 +891,28 @@
 
   /* ---------- 루프 ---------- */
   let last = 0, acc = 0;
+  // 오류가 나면 화면 왼쪽 아래에 작게 표시 (원인 확인용)
+  let errBox = null;
+  function showErr(e) {
+    try {
+      if (!errBox) {
+        errBox = document.createElement('div');
+        errBox.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:9;max-width:70vw;padding:3px 6px;background:rgba(0,0,0,.7);color:#ff8fb8;font:12px monospace;pointer-events:none';
+        document.body.appendChild(errBox);
+      }
+      errBox.textContent = 'ERR: ' + (e && e.message ? e.message : e) + (e && e.stack ? ' @' + String(e.stack).split('\n')[0].slice(0, 80) : '');
+    } catch (x) {}
+  }
   function frame(t) {
     if (!last) last = t;
     let dt = t - last;
     last = t;
     if (dt > 100) dt = 100;
     acc += dt;
-    while (acc >= STEP) { update(); acc -= STEP; }
-    render();
+    // 한 번 오류가 나도 게임 루프가 멈추지 않도록 항상 다음 프레임을 먼저 예약
     requestAnimationFrame(frame);
+    try { while (acc >= STEP) { update(); acc -= STEP; } } catch (e) { acc = 0; window.__lastErr = e; console.error(e); showErr(e); }
+    try { if (VW > 0 && VH > 0) render(); } catch (e) { window.__lastErr = e; console.error(e); showErr(e); }
   }
 
   /* ---------- 시작 ---------- */
