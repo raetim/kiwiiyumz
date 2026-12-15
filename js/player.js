@@ -162,15 +162,19 @@
     };
     // 머리 + 몸통 + 엉덩이 (위쪽은 한 덩어리)
     put(o.free ? SIDE_FREE : SIDE, 0, SW - 1, 0, LEG_A + 1, 0, B, 0, 0, SOX);
-    if (o.free) {                                              // 점프 : 손을 주머니에서 빼고 팔을 휘젓기 (소매 두께는 정면과 같은 3칸)
+    if (o.free) {                                              // 점프 : 스타듀밸리처럼 어깨에서 내려오는 팔 + 손 (주머니에서 뺌)
       const P1 = (x, y, ch) => { g.fillStyle = PAL[ch]; g.fillRect(x + SOX, y + PADY + B, 1, 1); };
-      const blk = (x0, y0) => { for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++)
-        P1(x0 + i, y0 + j, j === 0 ? (hv(x0 + i, y0) < 20 ? 'x' : 'w') : j === 1 ? texNavy(x0 + i, y0 + 1) : 'w'); };
-      const hand = (x0, y0) => { for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) P1(x0 + i, y0 + j, (j === 2 && i === 1) ? 'P' : 's'); };
-      for (let k = 0; k < 4; k++) blk(12 + k * 2, 20 - k);        // 앞으로 올린 팔 (계단식 대각선)
-      hand(20, 15);
-      for (let k = 0; k < 3; k++) blk(1 - k * 2, 20 + k);         // 뒤로 내린 팔
-      hand(-6, 23);
+      const limb = (x0, dirx) => {
+        let hx = x0;
+        for (let k = 0; k < 10; k++) {
+          const x = x0 + dirx * Math.floor(k / 3), y = 18 + k;
+          P1(x, y, hv(x, y) < 25 ? 'x' : 'w'); P1(x + 1, y, texNavy(x + 1, y)); P1(x + 2, y, hv(x + 2, y) < 25 ? 'x' : 'w');
+          hx = x;
+        }
+        for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) P1(hx + i, 28 + j, (j === 2 && i !== 1) ? 'P' : 's');
+      };
+      limb(11, 1);                                             // 앞쪽 팔 (앞으로 약간)
+      limb(3, -1);                                             // 뒤쪽 팔 (뒤로 약간)
     }
     // 다리 : 엉덩이에서 발끝으로 갈수록 휘어지는 두 다리 (뒷다리 -> 앞다리)
     put(ROWS, 2, 8, LEG_A + 2, H - 1, 0, 0, o.bx, o.by, SOX);
