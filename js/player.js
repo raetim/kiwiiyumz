@@ -105,57 +105,26 @@
     return c;
   }
 
-  // ---------- 옆모습 : 정면 도트를 좁혀서(2/3 폭) 같은 질감으로 만든 데이터 ----------
-  const SIDE = [
-    '....hpPm........',
-    '..phppcmgg......',
-    '..PpPPmmmP......',
-    '..gPppmmmkk.....',
-    '..cgggggPPk.....',
-    '.gcgwwwgPPgg....',
-    '.gkkkkkkkkgg....',
-    '.ggpcmPkkkkkkkkk',
-    'mmggggPPgPPPPPPP',
-    'gggkkkhhhgkg....',
-    'hhhHHHHhhhhh....',
-    'hhhmmmHssHhh....',
-    'hhgPPPggPPhh....',
-    'hhhgggghgkhh....',
-    'hhhhhhmcmPHh....',
-    'hhggggmmmPHg....',
-    'hhggggmmmkgg....',
-    'NNwNgsggNGN.....',
-    '..xxnssNGG......',
-    '..nnNNNNnGN.....',
-    '.NnnnNnnnGN.....',
-    '.NnnnnnnnxN.....',
-    'NGNnnnnnnNN.....',
-    'NxNNnnnnNNxN....',
-    'NxggnnnnNNxN....',
-    'NxwNnNNnNGGk....',
-    'NwwNnnnnwwgg....',
-    'NNGnnnnnNNN.....',
-    '..NNNNNNgg......',
-    '..NkNNNNkN......',
-    '..NNNNNNxx......',
-    '..owwwwwww......',
-    '..qPwwwokg......',
-    '..cpckPcpP......',
-    '..pppcpppP......',
-    '..pppcpppP......',
-    '..mppPpppP......',
-    '..mppPppcP......',
-    '.kppcPppcP......',
-    '.kppPPppmP......',
-    '.kppPPcppPk.....',
-    '.kpppPpppck.....',
-    '.ppkccPPPPP.....',
-    '.cppckPppcP.....',
-    '.PPpPPPpkkg.....',
-    '.kggPPggPPgkkk..',
-    '..PPkkkPggkkkk..',
-    '..Pmggggggoooo..'
-  ];
+  // ---------- 옆모습 : 정면과 같은 폭/질감, 얼굴만 오른쪽으로 돌리고 챙을 앞으로 ----------
+  const SIDE = (() => {
+    const pad = 4;
+    const rows = ROWS.map((r) => r.split('').concat(Array(pad).fill('.')));
+    for (let y = 9; y <= HEAD_END; y++) {                      // 얼굴(이마/선글라스/마스크)을 오른쪽으로 3칸
+      const blk = rows[y].slice(3, 12);
+      for (let x = 3; x < 6; x++) rows[y][x] = (rows[y][2] !== '.' ? rows[y][2] : 'h');
+      for (let i = 0; i < blk.length; i++) rows[y][6 + i] = blk[i];
+    }
+    for (let y = 3; y <= 8; y++) {                             // 모자도 앞쪽으로 약간
+      const blk = rows[y].slice(3, 14);
+      for (let i = 0; i < blk.length; i++) rows[y][5 + i] = blk[i];
+    }
+    for (let x = 14; x < W + pad; x++) { rows[7][x] = 'k'; rows[8][x] = x > 15 ? 'P' : rows[8][x]; }  // 챙
+    for (let y = 45; y < H; y++) {                             // 신발 앞코
+      let lc = rows[y].length - 1; while (lc > 0 && rows[y][lc] === '.') lc--;
+      for (let x = lc + 1; x <= lc + 3 && x < rows[y].length; x++) rows[y][x] = y === H - 1 ? 'o' : 'k';
+    }
+    return rows.map((r) => r.join(''));
+  })();
   const SW = SIDE[0].length, SOX = (CWD - SW) >> 1;
   function buildSide(o) {
     const [c, g] = newC();
@@ -166,10 +135,10 @@
         g.fillStyle = PAL[ch]; g.fillRect(x + dx + SOX, y + dy + PADY, 1, 1);
       }
     };
-    const SM = 7;
-    put(0, SW - 1, 0, LEG_A - 1, 0, B);                 // 머리+몸통
-    put(0, SM, LEG_A, H - 1, o.bx, o.by);               // 뒷다리
-    put(SM + 1, SW - 1, LEG_A, H - 1, o.fx, o.fy);      // 앞다리
+    const SM = 8, SPLIT = 43;
+    put(0, SW - 1, 0, SPLIT - 1, 0, B);                       // 머리+몸통+바지 윗부분
+    put(0, SM, SPLIT, H - 1, o.bx, o.by);                     // 뒷다리 아랫부분
+    put(SM + 1, SW - 1, SPLIT, H - 1, o.fx, o.fy);            // 앞다리 아랫부분
     return ol(c);
   }
 
@@ -233,9 +202,9 @@
     const N = { bx: 0, by: 0, fx: 0, fy: 0 };
     P.walk = [
       Object.assign({}, N, { arm: 0, bob: 0 }),
-      { bx: -3, by: 0, fx: 2, fy: -1, arm: 1, bob: 1 },
+      { bx: -2, by: 0, fx: 2, fy: -1, arm: 1, bob: 1 },
       Object.assign({}, N, { arm: 0, bob: 0 }),
-      { bx: 2, by: -1, fx: -3, fy: 0, arm: -1, bob: 1 },
+      { bx: 2, by: -1, fx: -2, fy: 0, arm: -1, bob: 1 },
     ].map((o) => both(buildSide(o)));
     P.jump = [both(buildSide({ bx: -3, by: -1, fx: 3, fy: -4, arm: 1, bob: 0 }))];
     P.climb = [buildBack({ al: 6, ar: 12, ll: -2, lr: 0 }), buildBack({ al: 12, ar: 6, ll: 0, lr: -2 })];
