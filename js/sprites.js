@@ -329,7 +329,13 @@
     A: ['.X.', 'X.X', 'XXX', 'X.X', 'X.X'],
     C: ['XXX', 'X..', 'X..', 'X..', 'XXX'],
     E: ['XXX', 'X..', 'XX.', 'X..', 'XXX'],
+    M: ['X.X', 'XXX', 'XXX', 'X.X', 'X.X'],
+    O: ['XXX', 'X.X', 'X.X', 'X.X', 'XXX'],
+    V: ['X.X', 'X.X', 'X.X', 'X.X', '.X.'],
+    J: ['..X', '..X', '..X', 'X.X', 'XXX'],
+    U: ['X.X', 'X.X', 'X.X', 'X.X', 'XXX'],
   };
+  function microW(str) { return str.length * 4 - 1; }
   function microText(g, str, x, y, col) {
     g.fillStyle = col;
     for (let i = 0; i < str.length; i++) {
@@ -360,83 +366,62 @@
     g.fillStyle = '#e4e8f5'; g.fillRect(x + 2, y + h - 4, w - 4, 1);
     g.clearRect(x, y, 1, 1); g.clearRect(x + w - 1, y, 1, 1); g.clearRect(x, y + h - 1, 1, 1); g.clearRect(x + w - 1, y + h - 1, 1, 1);
   }
-  // 표지판용 미니 캐릭터 (점프)
-  const MINI = [
-    '....KKKKKK....',
-    '...KcccccccK..',
-    '..KccccccccKK.',
-    '..KKKKKKKKKKKK',
-    '..KhBBhBBBBhK.',
-    '..KhhMMMMMhK..',
-    '...KKMMMMKK...',
-    '..KnKnnnnKnK..',
-    '.KnnKnnnnKnnK.',
-    '.KnK.nnnn.KnK.',
-    '..K..nnnn..K..',
-    '.....wwww.....',
-    '....KppppK....',
-    '...KppKKppK...',
-    '..KppK..KppK..',
-    '.KOOOK..KOOOK.',
-  ];
-  const MINI_PAL = { K: '#0a0912', c: '#2b2b35', h: '#5a3a24', B: '#0b0b12', M: '#222d29', n: '#2f4cb0', w: '#f7f7f7', p: '#2a2a33', O: '#f1f1f1' };
-  function miniChar(g, x, y) {
-    for (let r = 0; r < MINI.length; r++)
-      for (let q = 0; q < MINI[r].length; q++) {
-        const ch = MINI[r][q];
-        if (ch === '.') continue;
-        g.fillStyle = MINI_PAL[ch];
-        g.fillRect(x + q, y + r, 1, 1);
-      }
-  }
 
-  SPR.signSize = { w: 100, h: 86 };
+  /* 조작 안내 표지판 : 왼쪽 = 방향키(이동) / 오른쪽 = 점프하는 캐릭터 + SPACE */
   SPR.sign = function () {
-    const W = 100, H = 86;
+    const W = 136, H = 112, BH = 92; // 보드 높이 92 + 기둥
     const c = cv(W, H), g = g2(c);
     const f = (x, y, w, h, cc) => { g.fillStyle = cc; g.fillRect(x, y, w, h); };
     // 기둥
-    for (const px of [20, 72]) {
-      f(px, 60, 8, 26, '#8a5424');
-      f(px, 60, 2, 26, '#bb8140');
-      f(px + 6, 60, 2, 26, '#5e3714');
-      f(px, 85, 8, 1, '#2f1a08');
+    for (const px of [24, 104]) {
+      f(px, BH - 2, 8, H - BH + 2, '#8a5424');
+      f(px, BH - 2, 2, H - BH + 2, '#bb8140');
+      f(px + 6, BH - 2, 2, H - BH + 2, '#5e3714');
+      f(px, H - 1, 8, 1, '#2f1a08');
     }
     // 보드 테두리
-    f(0, 0, 100, 62, '#2f1a08');
-    f(1, 1, 98, 60, '#bb8140');
-    f(2, 2, 96, 58, '#8a5424');
-    f(4, 4, 92, 54, '#2f1a08');
-    // 안쪽 패널
-    f(5, 5, 90, 52, '#f6ead0');
-    f(5, 5, 90, 1, '#fffaf0');
-    f(5, 56, 90, 1, '#e3d3ac');
+    f(0, 0, W, BH, '#2f1a08');
+    f(1, 1, W - 2, BH - 2, '#bb8140');
+    f(2, 2, W - 4, BH - 4, '#8a5424');
+    f(4, 4, W - 8, BH - 8, '#2f1a08');
+    // 안쪽 종이
+    f(5, 5, W - 10, BH - 10, '#f6ead0');
+    f(5, 5, W - 10, 1, '#fffaf0');
+    f(5, BH - 6, W - 10, 1, '#e3d3ac');
     const rnd = PX.rng(5);
-    for (let i = 0; i < 26; i++) f(6 + Math.floor(rnd() * 88), 6 + Math.floor(rnd() * 50), 1, 1, '#ead9b4');
-    // 모서리 못
-    for (const [nx, ny] of [[2, 2], [96, 2], [2, 58], [96, 58]]) { f(nx, ny, 2, 2, '#e0c490'); }
-    g.clearRect(0, 0, 1, 1); g.clearRect(99, 0, 1, 1); g.clearRect(0, 61, 1, 1); g.clearRect(99, 61, 1, 1);
-    // 방향키
-    const k = 13, gap = 2, x0 = 8, yTop = 13, yBot = yTop + k + gap;
+    for (let i = 0; i < 30; i++) f(6 + Math.floor(rnd() * (W - 12)), 6 + Math.floor(rnd() * (BH - 12)), 1, 1, '#ead9b4');
+    for (const [nx, ny] of [[2, 2], [W - 4, 2], [2, BH - 4], [W - 4, BH - 4]]) f(nx, ny, 2, 2, '#e0c490');
+    g.clearRect(0, 0, 1, 1); g.clearRect(W - 1, 0, 1, 1); g.clearRect(0, BH - 1, 1, 1); g.clearRect(W - 1, BH - 1, 1, 1);
+
+    // ---- 왼쪽 : 방향키 (가운데 x = 36)
+    const k = 15, gap = 2;
+    const clusterW = k * 3 + gap * 2;
+    const x0 = 36 - Math.floor(clusterW / 2), yTop = 14, yBot = yTop + k + gap;
     keycap(g, x0 + k + gap, yTop, k, k);
     keycap(g, x0, yBot, k, k);
     keycap(g, x0 + k + gap, yBot, k, k);
     keycap(g, x0 + (k + gap) * 2, yBot, k, k);
-    arrowGlyph(g, 'up', x0 + k + gap + 3, yTop + 2, '#2b2d42');
-    arrowGlyph(g, 'left', x0 + 2, yBot + 3, '#2b2d42');
-    arrowGlyph(g, 'down', x0 + k + gap + 3, yBot + 2, '#2b2d42');
-    arrowGlyph(g, 'right', x0 + (k + gap) * 2 + 2, yBot + 3, '#2b2d42');
-    // 구분 점선
-    for (let y = 9; y < 54; y += 5) f(49, y, 2, 3, '#8a5424');
-    // 점프 캐릭터
-    miniChar(g, 62, 8);
-    // 점프 이펙트
-    f(66, 28, 1, 4, '#d33f6c');
-    f(72, 28, 1, 4, '#d33f6c');
-    f(63, 33, 11, 1, '#d33f6c');
+    arrowGlyph(g, 'up', x0 + k + gap + 4, yTop + 3, '#2b2d42');
+    arrowGlyph(g, 'left', x0 + 3, yBot + 4, '#2b2d42');
+    arrowGlyph(g, 'down', x0 + k + gap + 4, yBot + 3, '#2b2d42');
+    arrowGlyph(g, 'right', x0 + (k + gap) * 2 + 3, yBot + 4, '#2b2d42');
+    microText(g, 'MOVE', 36 - Math.floor(microW('MOVE') / 2), yBot + k + 10, '#6a4a20');
+
+    // ---- 가운데 구분선 (실선, 키와 떨어져 있음)
+    f(70, 12, 2, BH - 24, '#c9a96a');
+    f(70, 12, 1, BH - 24, '#e3c88e');
+
+    // ---- 오른쪽 : 점프 (가운데 x = 104)
+    const jp = SPR.player.jump[0].r;
+    const jx = 104 - Math.floor(jp.width / 2) + 1, jy = 8;
+    f(104 - 9, 62, 18, 2, '#d9c79a'); // 땅 그림자
+    g.drawImage(jp, jx, jy - 3);
+    // 점프 효과선
+    f(92, 61, 1, 3, '#d33f6c'); f(104, 63, 1, 3, '#d33f6c'); f(116, 61, 1, 3, '#d33f6c');
     // 스페이스바
-    keycap(g, 54, 38, 38, 14);
-    microText(g, 'SPACE', 54 + 10, 38 + 4, '#2b2d42');
+    const sw = 44, sx = 104 - sw / 2, sy = 68;
+    keycap(g, sx, sy, sw, 14);
+    microText(g, 'SPACE', 104 - Math.floor(microW('SPACE') / 2), sy + 4, '#2b2d42');
     return c;
   };
 
@@ -499,11 +484,11 @@
     SPR.kiwiIcon = SPR.kiwiBase;
     SPR.kiwi = [18, 12, 6, 12].map((w) => PX.hscale(SPR.kiwiBase, w));
     SPR.sparkle = [0, 1, 2, 3].map(sparkle);
-    SPR.signImg = SPR.sign();
     SPR.spOn = SPR.speaker(true);
     SPR.spOff = SPR.speaker(false);
     SPR.arrow = SPR.downArrow();
 
     SPR.buildPlayer();
+    SPR.signImg = SPR.sign();
   };
 })();

@@ -77,8 +77,8 @@
         pipe('contact', 'CONTACT', 104, 59, PINK, 'contact', 'exit'),
         pipe('secret', '???', 19, 59, PINK, 'secret', 'exit'),
       ],
-      spawn: { x: 50 * T + 8, y: 36 * T },
-      sign: { x: 53 * T, y: 36 * T },
+      spawn: { x: 49 * T + 2, y: 36 * T },
+      sign: { x: 824, y: 36 * T },
       kiwis,
       labels: [],
       decor: true,
@@ -146,13 +146,13 @@
       const keepouts = [];
       m.ladders.forEach((l) => keepouts.push([l.x - 20, l.x + 20]));
       m.pipes.forEach((p) => keepouts.push([p.x - 14, p.x + p.w + 14]));
-      if (m.sign) keepouts.push([m.sign.x - 12, m.sign.x + 112]);
+      if (m.sign) keepouts.push([m.sign.x - 12, m.sign.x + SPR.signImg.width + 12]);
       keepouts.push([m.spawn.x - 30, m.spawn.x + 30]);
       const blocked = (x1, x2) => keepouts.some((k) => x2 > k[0] && x1 < k[1]);
       const smallKeep = [];
       m.ladders.forEach((l) => smallKeep.push([l.x - 12, l.x + 12]));
       m.pipes.forEach((p) => smallKeep.push([p.x - 6, p.x + p.w + 6]));
-      if (m.sign) smallKeep.push([m.sign.x - 4, m.sign.x + 104]);
+      if (m.sign) smallKeep.push([m.sign.x - 4, m.sign.x + SPR.signImg.width + 4]);
       const blockedSmall = (x1, x2) => smallKeep.some((k) => x2 > k[0] && x1 < k[1]);
 
       const drawAt = (g, img, cx, bottom, offY) => g.drawImage(img, Math.round(cx - img.width / 2), Math.round(bottom - img.height + 1 + (offY || 0)));

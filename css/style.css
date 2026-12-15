@@ -52,27 +52,3 @@ canvas {
   z-index: 30;
 }
 #loading[hidden] { display: none; }
-
-/* ---------- 터치 기기 안내 ---------- */
-#notice {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: #1f50c4;
-  color: #fff;
-  text-align: center;
-}
-#notice[hidden] { display: none; }
-#notice .box {
-  max-width: 560px;
-  padding: 28px 24px;
-  background: #241a3d;
-  box-shadow: 0 0 0 4px #fff6e6, 0 0 0 8px #f42b83, 0 0 0 12px #241a3d;
-}
-#notice .t { font-size: 32px; color: #fff27a; margin-bottom: 16px; }
-#notice p { margin: 0 0 8px; font-size: 20px; line-height: 1.5; }
-#notice .k { margin-top: 16px; font-size: 16px; color: #24dfd9; }

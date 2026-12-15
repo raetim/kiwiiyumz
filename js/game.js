@@ -16,8 +16,9 @@
   const MAXFALL = 7;
   const CLIMB = 1.2;
   const HW = 8; // 히트박스 반폭
-  const HSTAND = 62, HCROUCH = 46;
-  const SINK = 72; // 파이프로 가라앉는 깊이
+  const HSTAND = 52, HCROUCH = 42;
+  const SINK = 50;
+  const KIWI_RESPAWN = 60 * 25; // 키위가 다시 생기는 시간 (25초) // 파이프로 가라앉는 깊이
   const STEP = 1000 / 60;
 
   /* ---------- 입력 ---------- */
@@ -116,6 +117,16 @@
     return null;
   }
 
+  /* ---------- 아래 점프 가능 여부 : 발 밑이 발판이고, 그 아래에 또 다른 발판이 있을 때 ---------- */
+  function canDropDown() {
+    let onPlat = false;
+    for (const s of supports) {
+      if (!s.pipe && Math.abs(P.y - s.y) < 1 && P.x + HW - 3 > s.x1 && P.x - HW + 3 < s.x2) onPlat = true;
+    }
+    if (!onPlat) return false;
+    return supports.some((s) => !s.pipe && s.y > P.y + 4 && P.x + HW - 3 > s.x1 && P.x - HW + 3 < s.x2);
+  }
+
   /* ---------- 파이프 ---------- */
   function pipeUnder() {
     if (!P.grounded) return null;
@@ -180,6 +191,17 @@
     P.vx = mv * SPEED;
     if (mv) P.face = mv;
 
+    /* 아래 점프 : ↓ + SPACE 로 발판 아래로 내려가기 (메이플 방식) */
+    if (P.jbuf > 0 && D && P.grounded && canDropDown()) {
+      P.jbuf = 0;
+      P.y += 2;
+      P.vy = 1.2;
+      P.grounded = false;
+      P.crouch = false;
+      P.coyote = 0;
+      return;
+    }
+
     /* 점프 */
     if (P.grounded) P.coyote = 5; else if (P.coyote > 0) P.coyote--;
     if (P.jbuf > 0 && P.coyote > 0) {
@@ -210,9 +232,14 @@
     /* 키위 */
     const t = P.y - boxH();
     for (const k of World.kiwis) {
-      if (k.got) continue;
+      if (k.got) {
+        // 시간이 지나면 다시 자라남 (플레이어가 겹쳐 있지 않을 때)
+        if (tick - k.at > KIWI_RESPAWN && !(Math.abs(k.x - P.x) < HW + 20 && k.y + 20 > t && k.y - 20 < P.y)) k.got = false;
+        continue;
+      }
       if (Math.abs(k.x - P.x) < HW + 7 && k.y + 7 > t && k.y - 7 < P.y) {
         k.got = true;
+        k.at = tick;
         kiwiCount++;
         fx.push({ x: k.x, y: k.y, t: 0 });
         Snd.kiwi();
@@ -282,7 +309,6 @@
   /* ---------- 키보드 ---------- */
   window.addEventListener('keydown', (e) => {
     Snd.init();
-    hideNotice();
     if (e.key === 'm' || e.key === 'M') { Snd.toggle(); return; }
     const k = KEYMAP[e.key] || (e.code === 'Space' ? 'jump' : null);
     if (!k) return;
@@ -297,13 +323,6 @@
   });
   window.addEventListener('blur', clearKeys);
 
-  /* ---------- 터치 기기 : 플레이 불가 안내 ---------- */
-  // 키보드 게임이라 터치로는 못 하게 막음. (키보드를 연결해 키를 누르면 안내가 사라짐)
-  const notice = document.getElementById('notice');
-  const touchOnly = window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(hover: hover)').matches;
-  function hideNotice() { if (notice && !notice.hidden) notice.hidden = true; }
-  if (notice && touchOnly) notice.hidden = false;
-
   /* ---------- 캔버스 클릭 : 음소거 아이콘 ---------- */
   let muteRect = { x: 0, y: 0, w: 0, h: 0 };
   canvas.addEventListener('pointerdown', (e) => {
@@ -316,7 +335,7 @@
   /* ---------- 카메라 ---------- */
   function updateCamera(snap) {
     cam.x = Math.round(P.x - VW / 2);
-    const fy = P.y - 28;
+    const fy = P.y - 22;
     if (snap) cam.y = Math.round(P.y - VH * 0.62);
     else {
       const top = cam.y + VH * 0.3, bot = cam.y + VH * 0.66;
@@ -418,9 +437,8 @@
 
   function drawHUD() {
     ctx.drawImage(SPR.kiwiIcon, 6, 5);
-    const total = World.totalKiwis();
     const n = String(kiwiCount).padStart(3, '0');
-    PX.drawText(ctx, 'x ' + n + ' / ' + String(total).padStart(3, '0'), 28, 5, { color: '#ffffff', outline: '#1b0a30', size: 16 });
+    PX.drawText(ctx, 'x ' + n, 28, 5, { color: '#ffffff', outline: '#1b0a30', size: 16 });
     // 음소거
     const sp = Snd.muted ? SPR.spOff : SPR.spOn;
     const mx = VW - sp.width - 8, my = 8;
