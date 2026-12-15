@@ -23,7 +23,7 @@
   const STEP = 1000 / 60;
   const KB_T = 52; // 넉백 지속 틱
   const birds = [];
-  const blocks = [], pops = [], foods = [], ghosts = [], streaks = [];
+  const blocks = [], pops = [], foods = [], ghosts = [], streaks = [], puffs = [];
   let foodTimer = 600, foodMap = '';
   const BIG = 2, FOOD = { parfait: { cost: 30, ticks: 720 }, bingsu: { cost: 50, ticks: 720 }, juice: { cost: 10, ticks: 600 } };
   let blockTimer = 420, blockMap = '';
@@ -298,10 +298,9 @@
     if (P.hijump > 0) P.hijump--;
     for (let i = ghosts.length - 1; i >= 0; i--) { if (++ghosts[i].t > 16) ghosts.splice(i, 1); }
     for (let i = streaks.length - 1; i >= 0; i--) { if (++streaks[i].t > 12) streaks.splice(i, 1); }
+    for (let k = puffs.length - 1; k >= 0; k--) { const p = puffs[k]; p.t++; p.x += p.vx; p.y += p.vy; p.vx *= 0.96; if (p.t > p.life) puffs.splice(k, 1); }
     if (P.fast > 0 && P.vx !== 0 && !P.climb && tick % 2 === 0) {
-      const fr0 = playerFrame();
-      if (fr0 && fr0.img) ghosts.push({ x: P.x, y: P.y, fr: fr0, t: 0 });
-      if (P.grounded) streaks.push({ x: P.x - P.face * 10, y: P.y - 4 - Math.random() * 34, dir: P.face, t: 0, len: 8 + Math.floor(Math.random() * 10) });
+      puffs.push({ x: P.x - P.face * 9, y: P.y - 10 - Math.random() * 6, vx: -P.face * (0.5 + Math.random() * 0.6), vy: -0.35 - Math.random() * 0.3, t: 0, life: 26 + Math.floor(Math.random() * 10), r: 3 + Math.floor(Math.random() * 2) });
     }
     if (P.toast > 0) P.toast--;
     if (--foodTimer <= 0) {
@@ -663,11 +662,15 @@
       const fx0 = Math.round(f.x - img.width / 2 - sx), fy0 = Math.round(f.y - img.height - 3 - sy + bob);
       ctx.drawImage(img, fx0, fy0);
     }
-    for (const s of streaks) {
-      const a = 1 - s.t / 12;
-      ctx.fillStyle = a > 0.5 ? '#ffffff' : '#bfe9ff';
-      const x0 = Math.round(s.x - sx - (s.dir > 0 ? s.len : 0) - s.dir * s.t * 1.5);
-      ctx.fillRect(x0, Math.round(s.y - sy), Math.max(2, Math.round(s.len * a)), 1);
+    for (const p of puffs) {
+      const k = p.t / p.life, rad = Math.max(1, Math.round(p.r * (0.6 + 1.1 * Math.sin(Math.min(1, k * 1.3) * Math.PI * 0.5)) * (k > 0.7 ? 1 - (k - 0.7) : 1)));
+      const cx0 = Math.round(p.x - sx), cy0 = Math.round(p.y - sy);
+      ctx.globalAlpha = k < 0.5 ? 0.9 : 0.9 * (1 - (k - 0.5) / 0.5);
+      for (const [rr, col] of [[rad, '#3f7a1f'], [Math.max(0, rad - 1), k < 0.5 ? '#8fd14f' : '#6fb83a']]) {
+        for (let dy = -rr; dy <= rr; dy++) { const w = Math.floor(Math.sqrt(rr * rr - dy * dy + 0.5)); ctx.fillStyle = col; ctx.fillRect(cx0 - w, cy0 + dy, 2 * w + 1, 1); }
+      }
+      ctx.fillStyle = '#c6ee8a'; ctx.fillRect(cx0 - Math.floor(rad / 2), cy0 - Math.floor(rad / 2), 1, 1);
+      ctx.globalAlpha = 1;
     }
     for (const p of pops) ctx.drawImage(SPR.kiwi[p.t >> 2 & 3], Math.round(p.x - 9 - sx), Math.round(p.y - 9 - sy));
     for (const f of fx) ctx.drawImage(SPR.sparkle[Math.min(3, Math.floor(f.t / 4))], f.x - 12 - sx, f.y - 12 - sy);
@@ -683,17 +686,6 @@
         hctx.imageSmoothingEnabled = false; // 안티에일리어싱 금지
         hctx.drawImage(im, pr.x - sx - w / 2, pr.y - sy - h / 2, w, h);
       }
-    }
-    for (const gh of ghosts) {
-      if (!gh.fr.img.width) continue;
-      const gw = gh.fr.img.width * SPR.PK, gh2 = gh.fr.img.height * SPR.PK;
-      hctx.setTransform(SDEV, 0, 0, SDEV, 0, 0);
-      hctx.imageSmoothingEnabled = false;
-      hctx.save();
-      hctx.globalAlpha = 0.5 * (1 - gh.t / 16);
-      hctx.translate(Math.round((gh.x - sx) * SDEV) / SDEV, Math.round((gh.y - sy + 1) * SDEV) / SDEV - gh2);
-      if (gh.fr.flip) { hctx.scale(-1, 1); hctx.drawImage(gh.fr.img, -gw / 2, 0, gw, gh2); } else hctx.drawImage(gh.fr.img, -gw / 2, 0, gw, gh2);
-      hctx.restore();
     }
     const fr = playerFrame();
     if (fr && fr.img && fr.img.width && !(P.blink > 0 && Math.floor(P.blink / 3) % 2 === 0)) {
