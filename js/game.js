@@ -15,8 +15,9 @@
   const JUMP_V = 5.0;
   const MAXFALL = 7;
   const CLIMB = 1.2;
-  const HW = 7; // 히트박스 반폭
-  const HSTAND = 40, HCROUCH = 26;
+  const HW = 8; // 히트박스 반폭
+  const HSTAND = 62, HCROUCH = 46;
+  const SINK = 72; // 파이프로 가라앉는 깊이
   const STEP = 1000 / 60;
 
   /* ---------- 입력 ---------- */
@@ -26,7 +27,7 @@
   let prevJump = false;
 
   /* ---------- 상태 ---------- */
-  let mode = 'play'; // play | enter | wipeIn | panel | wipeOut | leave
+  let mode = 'play'; // play | enter | wipeIn | wipeOut | leave
   let tick = 0;
   let kiwiCount = 0;
   const cam = { x: 0, y: 0 };
@@ -35,6 +36,7 @@
     coyote: 0, jbuf: 0, climb: null, climbCd: 0, climbAnim: 0, walkT: 0,
     safe: { x: 0, y: 0 }, blink: 0, sink: 0, wasGrounded: false,
   };
+  let needRelease = false; // 파이프에서 막 나왔을 때 ↓ 를 한 번 떼야 다시 들어감
   let activePipe = null;
   let wipe = { t: 0, dir: 1, color: '#f42b83' };
   const fx = []; // 스파클
@@ -65,6 +67,7 @@
   /* ---------- 충돌용 지지면 ---------- */
   const supports = [];
   function buildSupports() {
+    supports.length = 0;
     World.platformList.forEach((p) => supports.push({ x1: p.x, x2: p.x + p.w, y: p.y }));
     World.pipes.forEach((p) => supports.push({ x1: p.x, x2: p.x + p.w, y: p.y - p.h, pipe: p }));
   }
@@ -77,9 +80,7 @@
     const t = P.y - boxH();
     for (const pp of World.pipes) {
       if (P.x + HW > pp.x && P.x - HW < pp.x + pp.w && P.y > pp.y - pp.h && t < pp.y) {
-        if (dx > 0) P.x = pp.x - HW;
-        else if (dx < 0) P.x = pp.x + pp.w + HW;
-        else P.x = P.x < pp.x + pp.w / 2 ? pp.x - HW : pp.x + pp.w + HW;
+        P.x = P.x < pp.x + pp.w / 2 ? pp.x - HW : pp.x + pp.w + HW;
       }
     }
   }
@@ -168,7 +169,8 @@
     }
 
     /* 파이프 들어가기 */
-    if (D && P.grounded) {
+    if (!D) needRelease = false;
+    if (D && P.grounded && !needRelease) {
       const pp = pipeUnder();
       if (pp) { startEnter(pp); return; }
     }
@@ -230,8 +232,8 @@
   }
   function updateEnter() {
     const dt = tick - P.t0;
-    if (dt > 8) P.sink = Math.min(52, (dt - 8) * 2);
-    if (P.sink >= 52) {
+    if (dt > 8) P.sink = Math.min(SINK, (dt - 8) * 2);
+    if (P.sink >= SINK) {
       mode = 'wipeIn';
       wipe = { t: 0, dir: 1, color: activePipe.color };
     }
@@ -240,13 +242,29 @@
   function updateWipe() {
     wipe.t++;
     if (wipe.t >= WIPE_STEPS * WIPE_TICKS + 4) {
-      if (wipe.dir === 1) { openPanel(activePipe); }
+      if (wipe.dir === 1) switchMap(activePipe);
       else { mode = 'leave'; P.t0 = tick; Snd.pop(); }
     }
   }
+  // 파이프를 타고 내려가면 새 맵이 열림 (창이 아니라 맵 전환)
+  function switchMap(pp) {
+    World.use(pp.to);
+    buildSupports();
+    const ap = World.pipes.find((p) => p.id === pp.arrive) || World.pipes[0];
+    activePipe = ap;
+    P.x = ap.x + ap.w / 2;
+    P.y = ap.y - ap.h;
+    P.vx = 0; P.vy = 0; P.sink = SINK; P.crouch = true; P.grounded = true; P.climb = null;
+    P.safe = { x: P.x, y: P.y };
+    needRelease = true;
+    hintPipe = null;
+    updateCamera(true);
+    mode = 'wipeOut';
+    wipe = { t: 0, dir: -1, color: ap.color };
+  }
   function updateLeave() {
     const dt = tick - P.t0;
-    P.sink = Math.max(0, 52 - dt * 2);
+    P.sink = Math.max(0, SINK - dt * 2);
     if (P.sink <= 0) {
       mode = 'play';
       P.crouch = false;
@@ -256,30 +274,6 @@
     }
   }
 
-  /* ---------- 패널(DOM) ---------- */
-  const panel = document.getElementById('panel');
-  const panelTitle = document.getElementById('panelTitle');
-  const panelBody = document.getElementById('panelBody');
-  const panelWin = panel.querySelector('.win');
-  function openPanel(pp) {
-    const s = (window.SECTIONS && window.SECTIONS[pp.id]) || { title: pp.label, html: '<p>준비 중이에요.</p>', color: pp.color };
-    panelTitle.textContent = s.title;
-    panelBody.innerHTML = s.html;
-    panelWin.style.setProperty('--c', s.color || pp.color);
-    panel.hidden = false;
-    panelBody.scrollTop = 0;
-    mode = 'panel';
-    clearKeys();
-  }
-  function closePanel() {
-    if (mode !== 'panel') return;
-    panel.hidden = true;
-    mode = 'wipeOut';
-    wipe = { t: 0, dir: -1, color: activePipe ? activePipe.color : '#f42b83' };
-  }
-  document.getElementById('panelClose').addEventListener('click', closePanel);
-  panel.addEventListener('pointerdown', (e) => { if (e.target === panel) closePanel(); });
-
   function clearKeys() {
     for (const k in keys) keys[k] = false;
     prevJump = false;
@@ -288,12 +282,11 @@
   /* ---------- 키보드 ---------- */
   window.addEventListener('keydown', (e) => {
     Snd.init();
-    if (e.key === 'Escape' || e.key === 'Esc') { closePanel(); return; }
+    hideNotice();
     if (e.key === 'm' || e.key === 'M') { Snd.toggle(); return; }
     const k = KEYMAP[e.key] || (e.code === 'Space' ? 'jump' : null);
     if (!k) return;
     e.preventDefault();
-    if (mode === 'panel') return;
     keys[k] = true;
   });
   window.addEventListener('keyup', (e) => {
@@ -304,20 +297,12 @@
   });
   window.addEventListener('blur', clearKeys);
 
-  /* ---------- 터치 버튼 (iPad 등) ---------- */
-  const touch = document.getElementById('touch');
-  const isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
-  if (isTouch) touch.hidden = false;
-  touch.querySelectorAll('button').forEach((b) => {
-    const k = b.dataset.k;
-    const down = (e) => { e.preventDefault(); Snd.init(); if (mode !== 'panel') keys[k] = true; b.classList.add('on'); };
-    const up = (e) => { e.preventDefault(); keys[k] = false; b.classList.remove('on'); };
-    b.addEventListener('pointerdown', down);
-    b.addEventListener('pointerup', up);
-    b.addEventListener('pointercancel', up);
-    b.addEventListener('pointerleave', up);
-    b.addEventListener('contextmenu', (e) => e.preventDefault());
-  });
+  /* ---------- 터치 기기 : 플레이 불가 안내 ---------- */
+  // 키보드 게임이라 터치로는 못 하게 막음. (키보드를 연결해 키를 누르면 안내가 사라짐)
+  const notice = document.getElementById('notice');
+  const touchOnly = window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(hover: hover)').matches;
+  function hideNotice() { if (notice && !notice.hidden) notice.hidden = true; }
+  if (notice && touchOnly) notice.hidden = false;
 
   /* ---------- 캔버스 클릭 : 음소거 아이콘 ---------- */
   let muteRect = { x: 0, y: 0, w: 0, h: 0 };
@@ -331,7 +316,7 @@
   /* ---------- 카메라 ---------- */
   function updateCamera(snap) {
     cam.x = Math.round(P.x - VW / 2);
-    const fy = P.y - 18;
+    const fy = P.y - 28;
     if (snap) cam.y = Math.round(P.y - VH * 0.62);
     else {
       const top = cam.y + VH * 0.3, bot = cam.y + VH * 0.66;
@@ -356,13 +341,13 @@
   /* ---------- 렌더 ---------- */
   function playerFrame() {
     const A = SPR.player;
-    if (mode === 'enter' || mode === 'leave' || mode === 'wipeIn' || mode === 'wipeOut' || mode === 'panel') return A.crouch[0][P.face > 0 ? 'r' : 'l'];
-    if (P.climb) return A.climb[Math.floor(P.climbAnim / 8) % 2].r;
     const side = P.face > 0 ? 'r' : 'l';
+    if (mode === 'enter' || mode === 'leave' || mode === 'wipeIn' || mode === 'wipeOut') return A.crouch[0];
+    if (P.climb) return A.climb[Math.floor(P.climbAnim / 8) % 2];
     if (!P.grounded) return A.jump[0][side];
-    if (P.crouch) return A.crouch[0][side];
+    if (P.crouch) return A.crouch[0];
     if (P.vx !== 0) return A.walk[Math.floor(P.walkT / 7) % 4][side];
-    return A.idle[Math.floor(tick / 30) % 2][side];
+    return A.idle[Math.floor(tick / 30) % 2];
   }
 
   function drawPipe(pp, sx, sy) {
@@ -372,11 +357,12 @@
 
   function render() {
     const sx = cam.x, sy = cam.y;
-    BG.draw(ctx, VW, VH, sx, sy, tick);
+    if (World.theme === 'cave') BG.drawCave(ctx, VW, VH, sx, sy, tick, World.accent);
+    else BG.draw(ctx, VW, VH, sx, sy, tick);
     ctx.drawImage(World.back, sx, sy, VW, VH, 0, 0, VW, VH);
 
     // 파이프 (평소: 플레이어 뒤)
-    const sinking = mode === 'enter' || mode === 'leave' || mode === 'wipeIn' || mode === 'wipeOut' || mode === 'panel';
+    const sinking = mode === 'enter' || mode === 'leave' || mode === 'wipeIn' || mode === 'wipeOut';
     World.pipes.forEach((pp) => { if (!(sinking && pp === activePipe)) drawPipe(pp, sx, sy); });
 
     // 키위
@@ -408,19 +394,22 @@
 
     ctx.drawImage(World.front, sx, sy, VW, VH, 0, 0, VW, VH);
 
+    // 맵 글자 (섹션 맵)
+    (World.labels || []).forEach((l) => PX.drawText(ctx, l.text, Math.round(l.x - sx), Math.round(l.y - sy), { align: 'center', color: l.color, outline: l.outline, size: l.size }));
+
     // 파이프 라벨
     World.pipes.forEach((pp) => {
       const cx = pp.x + pp.w / 2 - sx;
       const top = pp.y - pp.h - sy;
       if (cx < -80 || cx > VW + 80 || top < -60 || top > VH + 20) return;
-      PX.drawText(ctx, pp.label, Math.round(cx), top - 38, { align: 'center', color: '#ffffff', outline: '#3a0a28', size: 16 });
+      PX.drawText(ctx, pp.label, Math.round(cx), top - 96, { align: 'center', color: '#ffffff', outline: '#3a0a28', size: 16 });
       const bob = Math.floor(tick / 24) % 2 ? 3 : 0;
-      ctx.drawImage(SPR.arrow, Math.round(cx) - 5, top - 14 + bob);
+      if (pp !== hintPipe) ctx.drawImage(SPR.arrow, Math.round(cx) - 5, top - 14 + bob);
     });
     if (hintPipe) {
       const cx = hintPipe.x + hintPipe.w / 2 - sx;
       const top = hintPipe.y - hintPipe.h - sy;
-      if (Math.floor(tick / 30) % 2 === 0) PX.drawText(ctx, 'PRESS DOWN', Math.round(cx), top - 60, { align: 'center', color: '#fff27a', outline: '#3a0a28', size: 16 });
+      if (Math.floor(tick / 30) % 2 === 0) PX.drawText(ctx, 'PRESS DOWN', Math.round(cx), top - 118, { align: 'center', color: '#fff27a', outline: '#3a0a28', size: 16 });
     }
 
     drawHUD();
@@ -429,16 +418,12 @@
 
   function drawHUD() {
     ctx.drawImage(SPR.kiwiIcon, 6, 5);
-    const total = World.kiwis.length;
+    const total = World.totalKiwis();
     const n = String(kiwiCount).padStart(3, '0');
     PX.drawText(ctx, 'x ' + n + ' / ' + String(total).padStart(3, '0'), 28, 5, { color: '#ffffff', outline: '#1b0a30', size: 16 });
-    // 로고 라벨
-    const lw = SPR.logo.width, lx = VW - lw - 6, ly = 6;
-    ctx.drawImage(SPR.logo, lx, ly);
-    PX.drawText(ctx, 'kiwiiyum', lx + Math.floor(lw / 2), ly + 5, { align: 'center', color: '#ffffff', outline: '#8a1405', size: 16 });
     // 음소거
     const sp = Snd.muted ? SPR.spOff : SPR.spOn;
-    const mx = lx - sp.width - 6, my = ly + 6;
+    const mx = VW - sp.width - 8, my = 8;
     ctx.drawImage(sp, mx, my);
     muteRect = { x: mx - 3, y: my - 3, w: sp.width + 6, h: sp.height + 6 };
   }
@@ -446,8 +431,7 @@
   // 모자이크 와이프 (블록 단위로 뚝뚝 끊기게)
   let wipeOrder = null;
   function drawWipe() {
-    if (mode !== 'wipeIn' && mode !== 'wipeOut' && !(mode === 'panel')) return;
-    if (mode === 'panel') return;
+    if (mode !== 'wipeIn' && mode !== 'wipeOut') return;
     const B = 20;
     const cols = Math.ceil(VW / B), rows = Math.ceil(VH / B);
     if (!wipeOrder || wipeOrder.length !== cols * rows) {
@@ -481,6 +465,7 @@
     SPR.build();
     BG.build();
     World.bake();
+    World.use('main');
     buildSupports();
     P.x = World.spawn.x; P.y = World.spawn.y;
     P.safe = { x: P.x, y: P.y };

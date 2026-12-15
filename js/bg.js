@@ -196,4 +196,31 @@
       g.fillRect(0, cy + 220, VW, Math.max(0, VH - cy - 220));
     }
   };
+
+  /* ---- 섹션 맵 배경 : 지하 벽돌 (파이프로 들어간 방) ---- */
+  const caveTiles = {};
+  function caveTile(accent) {
+    if (caveTiles[accent]) return caveTiles[accent];
+    const W = 64, H = 32;
+    const c = cv(W, H), g = g2(c);
+    const base = PX.mix(accent, '#120a30', 0.86), line = PX.mix(accent, '#0a0620', 0.8), hi = PX.mix(accent, '#120a30', 0.72);
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    for (let row = 0; row < 2; row++) {
+      const y = row * 16, off = row ? 16 : 0;
+      g.fillStyle = line;
+      g.fillRect(0, y, W, 1);
+      for (let x = off; x < W + 32; x += 32) g.fillRect(x % W, y, 1, 16);
+      g.fillStyle = hi;
+      for (let x = off; x < W + 32; x += 32) g.fillRect((x + 2) % W, y + 2, 12, 1);
+    }
+    caveTiles[accent] = c;
+    return c;
+  }
+  BG.drawCave = function (g, VW, VH, camX, camY, tick, accent) {
+    const t = caveTile(accent || '#f42b83');
+    const ox = -(Math.floor(camX * 0.5) % 64), oy = -(Math.floor(camY * 0.5) % 32);
+    g.fillStyle = PX.mix(accent || '#f42b83', '#120a30', 0.86);
+    g.fillRect(0, 0, VW, VH);
+    for (let y = oy - 32; y < VH; y += 32) for (let x = ox - 64; x < VW; x += 64) g.drawImage(t, x, y);
+  };
 })();
