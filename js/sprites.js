@@ -900,20 +900,22 @@
 
   /* 새똥 / 키위케이크 */
   function poopDrop() {
-    const c = cv(12, 14), g = g2(c);
+    const c = cv(16, 16), g = g2(c);
     const f = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-    f(5, 0, 2, 2, '#ffffff'); f(4, 2, 4, 2, '#ffffff'); f(2, 4, 8, 7, '#ffffff'); f(3, 11, 6, 1, '#eef0f6');
-    f(3, 5, 2, 1, '#dfe6ff'); // 하이라이트
-    f(4, 7, 1, 2, '#2b2b33'); f(7, 7, 1, 2, '#2b2b33'); // 눈
-    f(5, 9, 2, 1, '#e86a8a'); // 입
-    return PX.outline(c, '#6a7088');
+    const B = '#8a5a2b', D = '#6b4220', H = '#b27a3e';
+    f(7, 0, 2, 2, B); f(6, 2, 4, 2, B);                 // 꼭대기
+    f(4, 4, 8, 3, B); f(3, 7, 10, 3, B); f(1, 10, 14, 4, B); // 세 단 똥
+    f(4, 4, 8, 1, H); f(3, 7, 10, 1, H); f(1, 10, 14, 1, H); // 단마다 윗면 하이라이트
+    f(4, 6, 8, 1, D); f(3, 9, 10, 1, D); f(1, 13, 14, 1, D); // 단 아래 그림자
+    return PX.outline(c, '#3a2412');
   }
   function poopSplat() {
-    const c = cv(18, 8), g = g2(c);
+    const c = cv(18, 9), g = g2(c);
     const f = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-    f(3, 2, 12, 4, '#ffffff'); f(1, 4, 16, 2, '#ffffff'); f(5, 1, 8, 1, '#ffffff'); f(2, 5, 14, 1, '#eef0f6');
-    f(6, 3, 1, 2, '#2b2b33'); f(11, 3, 1, 2, '#2b2b33'); f(8, 5, 2, 1, '#e86a8a');
-    return PX.outline(c, '#6a7088');
+    const B = '#8a5a2b', D = '#6b4220', H = '#b27a3e';
+    f(7, 0, 4, 2, B); f(5, 2, 8, 2, B); f(2, 4, 14, 3, B); f(0, 7, 18, 1, B);
+    f(5, 2, 8, 1, H); f(2, 4, 14, 1, H); f(0, 7, 18, 1, D); f(3, 6, 12, 1, D);
+    return PX.outline(c, '#3a2412');
   }
   function kiwiCake() {
     const c = cv(24, 22), g = g2(c);

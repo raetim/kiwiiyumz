@@ -307,7 +307,7 @@
     const np = {
       x: dir > 0 ? cam.x - 40 : cam.x + VW + 40,
       y: 0, base: 0, dir, st: 'fly', t: 0, born: tick, vx: 0, vy: 0,
-      ph: Math.random() * 6, drops: Math.random() < 0.35 ? 1 : 0,
+      ph: Math.random() * 6, dropKind: (() => { const q = Math.random(); return q < 0.175 ? 'cake' : q < 0.235 ? 'poop' : null; })(),
     };
     initPelican(np);
     pelicans.push(np);
@@ -337,9 +337,9 @@
       p.x += p.dir * 1.25;
       p.y += (p.base + Math.sin(p.t / 55 + p.ph) * 16 - p.y) * 0.03;
       // 날아다니다 랜덤 아이템을 떨구고 감
-      if (p.drops > 0 && p.t > 40 && p.x > cam.x + 40 && p.x < cam.x + VW - 40 && Math.random() < 0.012) {
-        p.drops--;
-        drops.push({ x: p.x, y: p.y + 6, vy: 0, kind: Math.random() < 0.5 ? 'poop' : 'cake', landed: false, born: tick });
+      if (p.dropKind && p.t > 40 && p.x > cam.x + 40 && p.x < cam.x + VW - 40 && Math.random() < 0.012) {
+        drops.push({ x: p.x, y: p.y + 6, vy: 0, kind: p.dropKind, landed: false, born: tick });
+        p.dropKind = null;
       }
       if ((p.dir > 0 && p.x > cam.x + VW + 120) || (p.dir < 0 && p.x < cam.x - 120) || p.t > 1800) { pelicans.splice(i, 1); continue; }
       // 날개로 툭 치는 약한 넉백만 있음 : 위에서 밟히면 죽고, 거대화/스피드 상태에서 닿으면 날아감
