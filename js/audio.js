@@ -36,6 +36,8 @@
     pop() { this.beep(160, 0.28, 0.05, 0, 620); },
     stomp() { this.beep(420, 0.08, 0.05, 0, 120); this.beep(220, 0.1, 0.04, 0.05, 90); },
     hurt() { this.beep(260, 0.3, 0.06, 0, 60, 'sawtooth'); },
+    power() { [523, 659, 784, 1047].forEach((f, i) => this.beep(f, 0.1, 0.045, i * 0.06)); },
+    deny() { this.beep(180, 0.12, 0.05, 0, 120, 'square'); },
     land() { this.beep(120, 0.05, 0.03, 0, 80, 'triangle'); },
     toggle() { this.muted = !this.muted; return this.muted; },
   });

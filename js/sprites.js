@@ -692,6 +692,56 @@
   }
   SPR.buildBlock = function () { SPR.qblock = qBlock('idle'); SPR.qblockHit = qBlock('hit'); };
 
+
+  /* 키위 파르페 / 키위 주스 아이템 */
+  function kiwiSlice(g, cx, cy, r) {
+    for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
+      const d = x * x + y * y;
+      if (d > r * r + 1) continue;
+      g.fillStyle = d > (r - 1) * (r - 1) ? '#5fa22a' : d <= 2 ? '#f4f9d8' : '#9ad44a';
+      g.fillRect(cx + x, cy + y, 1, 1);
+    }
+    g.fillStyle = '#1b2a10';
+    for (const [x, y] of [[0, -2], [2, 0], [0, 2], [-2, 0]]) if (r >= 3) g.fillRect(cx + x, cy + y, 1, 1);
+  }
+  function parfaitImg() {
+    const c = cv(20, 28), g = g2(c);
+    const f = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+    // 컵
+    for (let y = 9; y <= 20; y++) {
+      const ins = Math.floor((y - 9) / 4);
+      const x1 = 2 + ins, x2 = 17 - ins;
+      const col = y <= 11 ? '#fff4d6' : y <= 14 ? '#8fd14f' : y <= 17 ? '#fff4d6' : '#6fb83a';
+      f(x1, y, x2 - x1 + 1, 1, col);
+      f(x1, y, 1, 1, '#e8f7ff'); f(x2, y, 1, 1, '#e8f7ff');
+    }
+    f(2, 9, 16, 1, '#e8f7ff');
+    f(9, 21, 2, 4, '#cfeaf5'); f(5, 25, 10, 2, '#cfeaf5');
+    // 생크림 + 키위 슬라이스
+    f(4, 6, 12, 3, '#fffaf0'); f(6, 4, 8, 3, '#fffaf0'); f(8, 3, 4, 2, '#ffffff');
+    kiwiSlice(g, 10, 3, 3);
+    f(3, 10, 1, 1, '#ffffff');
+    return PX.outline(c, '#2e4a3a');
+  }
+  function juiceImg() {
+    const c = cv(20, 28), g = g2(c);
+    const f = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+    // 빨대
+    f(11, 1, 2, 9, '#f42b83'); f(8, 1, 4, 2, '#f42b83'); f(11, 3, 2, 1, '#fff');
+    // 컵
+    for (let y = 8; y <= 25; y++) {
+      const ins = Math.floor((y - 8) / 6);
+      const x1 = 3 + ins, x2 = 16 - ins;
+      f(x1, y, x2 - x1 + 1, 1, y <= 9 ? '#e8f7ff' : y <= 11 ? '#b8e86a' : '#8fd14f');
+      f(x1, y, 1, 1, '#e8f7ff'); f(x2, y, 1, 1, '#e8f7ff');
+    }
+    f(3, 8, 14, 1, '#ffffff');
+    f(5, 13, 2, 8, '#b8e86a');
+    kiwiSlice(g, 15, 8, 3);
+    return PX.outline(c, '#2e4a3a');
+  }
+  SPR.buildFood = function () { SPR.parfait = parfaitImg(); SPR.juice = juiceImg(); };
+
   SPR.build = function () {
     SPR.kiwiBase = kiwiBase();
     SPR.kiwiIcon = SPR.kiwiBase;
@@ -703,6 +753,7 @@
 
     SPR.buildBird();
     SPR.buildBlock();
+    SPR.buildFood();
     SPR.buildPlayer();
     SPR.signImg = SPR.sign();
   };
