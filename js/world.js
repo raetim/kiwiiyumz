@@ -131,7 +131,7 @@
      ABOUT : 검은 배경 / 왼쪽 2층 발판 + 사다리 / 오른쪽 PLAYER PROFILE 창
      - 소개 문구는 아래 ABOUT_TEXT 를 고치면 됩니다 (줄바꿈은 배열로)
      ======================================================= */
-  const ABOUT_TEXT = ['소개글을', '준비 중입니다'];
+  const ABOUT_TEXT = ['언니 여기다가', '언니 소개 뭐라고', '적을까요?'];
   function defineAbout() {
     const kiwis = [];
     const K = kiwiTools(kiwis);
