@@ -15,9 +15,9 @@
   const JUMP_V = 5.0;
   const MAXFALL = 7;
   const CLIMB = 1.2;
-  const HW = 6; // 히트박스 반폭
-  const HSTAND = 40, HCROUCH = 18;
-  const SINK = 38;
+  const HW = 8; // 히트박스 반폭
+  const HSTAND = 44, HCROUCH = 20;
+  const SINK = 44;
   const KIWI_RESPAWN = 60 * 25; // 키위가 다시 생기는 시간 (25초) // 파이프로 가라앉는 깊이
   const STEP = 1000 / 60;
 
@@ -335,7 +335,7 @@
   /* ---------- 카메라 ---------- */
   function updateCamera(snap) {
     cam.x = Math.round(P.x - VW / 2);
-    const fy = P.y - 22;
+    const fy = P.y - 26;
     if (snap) cam.y = Math.round(P.y - VH * 0.62);
     else {
       const top = cam.y + VH * 0.3, bot = cam.y + VH * 0.66;
@@ -362,9 +362,9 @@
     const A = SPR.player;
     const side = P.face > 0 ? 'r' : 'l';
     if (mode === 'enter' || mode === 'leave' || mode === 'wipeIn' || mode === 'wipeOut') return A.jump[0].r;
-    if (P.climb) return A.climb[Math.floor(P.climbAnim / 8) % 2];
-    if (!P.grounded) return A.jump[0][side];
-    if (P.crouch) return A.prone[0][side];
+    if (P.climb) return A.climb[Math.floor(P.climbAnim / 7) % 4];
+    if (!P.grounded) return A.jump[1][side];
+    if (P.crouch) return A.prone[Math.floor(tick / 30) % 2][side];
     if (P.vx !== 0) return A.walk[Math.floor(P.walkT / 7) % 4][side];
     return A.idle[Math.floor(tick / 30) % 2];
   }
