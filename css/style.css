@@ -76,3 +76,4 @@ canvas {
 #trackwin .tw-btns button:disabled { background: #5b6b78; color: #cfd8dc; box-shadow: 0 4px 0 #3a4650; cursor: default; }
 #trackwin .tw-btns .tw-close { background: #f42b83; color: #fff; box-shadow: 0 4px 0 #a01856; }
 #trackwin .tw-help { text-align: center; color: #8f86b8; font-size: 12px; padding: 0 0 12px; }
+#trackwin .tw-thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #0a1628; image-rendering: pixelated; }

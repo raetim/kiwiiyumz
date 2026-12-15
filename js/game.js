@@ -431,6 +431,8 @@
       const mx = Math.round(it.x - (it.kind ? 24 : 32) - sx), my = Math.round(it.y - (it.kind ? 49 : 57) - sy);
       if (mx < -80 || mx > VW + 80) return;
       ctx.drawImage(img, mx, my);
+      const sc = !it.kind && window.Tracks && Tracks.screenImg[it.index];
+      if (sc && sc.complete && sc.naturalWidth) { ctx.drawImage(sc, mx + 8, my + 8); if (!sel) { ctx.fillStyle = 'rgba(10,22,40,0.25)'; ctx.fillRect(mx + 8, my + 8, 48, 28); } }
       PX.drawText(ctx, it.kind ? it.label : 'TRACK ' + String(it.index + 1).padStart(2, '0'), Math.round(it.x - sx), my - 24, { align: 'center', color: sel ? '#f42b83' : (it.kind ? '#ffffff' : '#6b4b13'), outline: it.kind ? '#02020a' : '#fff6c8', size: 16 });
       if (sel && Math.floor(tick / 30) % 2 === 0) PX.drawText(ctx, it.kind && !it.href ? 'COMING SOON' : 'PRESS UP', Math.round(it.x - sx), my - 44, { align: 'center', color: '#f42b83', outline: it.kind ? '#02020a' : '#fff6c8', size: 16 });
     });

@@ -5,17 +5,20 @@
      name  : 곡 제목
      desc  : 설명 (줄바꿈은 \n)
      url   : 이동할 링크 (비워 두면 LINK 버튼이 비활성)
-     video : 유튜브 영상 ID (예 'dQw4w9WgXcQ') / 비워 두면 NO SIGNAL 화면
+     video : 유튜브 영상 ID (예 'dQw4w9WgXcQ') / 비워 두면 썸네일(없으면 NO SIGNAL)
+     thumb : 창에 보일 썸네일 이미지 경로 (img/ 폴더)
+     screen: 모니터 화면에 보일 48x28 이미지 경로
    ========================================================= */
 (function () {
   const TRACKS = [
-    { name: 'In my zone', desc: '언니 이거 네이버 카페에 있는대로 하면 되나요?', url: 'https://naver.me/GYDKaWSd?tc=shared_link', video: '' },
+    { name: 'In my zone', desc: '언니 이거 네이버 카페에 있는대로 하면 되나요?', url: 'https://naver.me/GYDKaWSd?tc=shared_link', video: '', thumb: 'img/thumb_01.jpg', screen: 'img/thumb_01_s.png' },
     { name: '작품 제목 02', desc: '작품 설명을 입력해 주세요.', url: '', video: '' },
     { name: '작품 제목 03', desc: '작품 설명을 입력해 주세요.', url: '', video: '' },
     { name: '작품 제목 04', desc: '작품 설명을 입력해 주세요.', url: '', video: '' },
     { name: '작품 제목 05', desc: '작품 설명을 입력해 주세요.', url: '', video: '' },
   ];
-  const T = (window.Tracks = { list: TRACKS });
+  const T = (window.Tracks = { list: TRACKS, screenImg: [] });
+  TRACKS.forEach((tr, i) => { if (tr.screen) { const im = new Image(); im.src = tr.screen + '?v=50'; T.screenImg[i] = im; } });
   let el = null, cur = -1;
 
   function build() {
@@ -58,6 +61,10 @@
       f.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture';
       f.setAttribute('allowfullscreen', '');
       v.appendChild(f);
+    } else if (t.thumb) {
+      const im = document.createElement('img');
+      im.src = t.thumb + '?v=50'; im.className = 'tw-thumb'; im.alt = t.name;
+      v.appendChild(im);
     } else {
       v.innerHTML = '<div class="tw-nosig"><span>NO SIGNAL</span></div>';
     }
