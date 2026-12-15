@@ -16,7 +16,7 @@
   const MAXFALL = 7;
   const CLIMB = 1.2;
   const HW = 6; // 히트박스 반폭
-  const HSTAND = 40, HCROUCH = 16;
+  const HSTAND = 40, HCROUCH = 18;
   const SINK = 38;
   const KIWI_RESPAWN = 60 * 25; // 키위가 다시 생기는 시간 (25초) // 파이프로 가라앉는 깊이
   const STEP = 1000 / 60;

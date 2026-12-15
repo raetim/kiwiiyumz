@@ -105,91 +105,113 @@
     return c;
   }
 
-  // ---------- 옆모습 (오른쪽을 봄) : 정면과 같은 폭/두께 ----------
+  // ---------- 옆모습 : 정면 도트를 좁혀서(2/3 폭) 같은 질감으로 만든 데이터 ----------
+  const SIDE = [
+    '....hpPm........',
+    '..phppcmgg......',
+    '..PpPPmmmP......',
+    '..gPppmmmkk.....',
+    '..cgggggPPk.....',
+    '.gcgwwwgPPgg....',
+    '.gkkkkkkkkgg....',
+    '.ggpcmPkkkkkkkkk',
+    'mmggggPPgPPPPPPP',
+    'gggkkkhhhgkg....',
+    'hhhHHHHhhhhh....',
+    'hhhmmmHssHhh....',
+    'hhgPPPggPPhh....',
+    'hhhgggghgkhh....',
+    'hhhhhhmcmPHh....',
+    'hhggggmmmPHg....',
+    'hhggggmmmkgg....',
+    'NNwNgsggNGN.....',
+    '..xxnssNGG......',
+    '..nnNNNNnGN.....',
+    '.NnnnNnnnGN.....',
+    '.NnnnnnnnxN.....',
+    'NGNnnnnnnNN.....',
+    'NxNNnnnnNNxN....',
+    'NxggnnnnNNxN....',
+    'NxwNnNNnNGGk....',
+    'NwwNnnnnwwgg....',
+    'NNGnnnnnNNN.....',
+    '..NNNNNNgg......',
+    '..NkNNNNkN......',
+    '..NNNNNNxx......',
+    '..owwwwwww......',
+    '..qPwwwokg......',
+    '..cpckPcpP......',
+    '..pppcpppP......',
+    '..pppcpppP......',
+    '..mppPpppP......',
+    '..mppPppcP......',
+    '.kppcPppcP......',
+    '.kppPPppmP......',
+    '.kppPPcppPk.....',
+    '.kpppPpppck.....',
+    '.ppkccPPPPP.....',
+    '.cppckPppcP.....',
+    '.PPpPPPpkkg.....',
+    '.kggPPggPPgkkk..',
+    '..PPkkkPggkkkk..',
+    '..Pmggggggoooo..'
+  ];
+  const SW = SIDE[0].length, SOX = (CWD - SW) >> 1;
   function buildSide(o) {
     const [c, g] = newC();
     const B = o.bob || 0;
-    const R = (x, y, w, h, col) => { g.fillStyle = PAL[col]; g.fillRect(x + OX, y + PADY, w, h); };
-    const leg = (x, w, dy, dark) => {
-      R(x, LEG_A + dy, w, 12, dark ? 'P' : 'p');
-      R(x, LEG_A + dy, 1, 12, dark ? 'c' : 'q');
-      R(x + 4, LEG_A + 4 + dy, 1, 7, dark ? 'k' : 'P');
-      R(x - 1, 45 + dy, w + 2, 3, 'k'); R(x - 1, 45 + dy, 5, 1, 'q'); R(x - 1, 47 + dy, w + 2, 1, 'o');
+    const put = (x0, x1, y0, y1, dx, dy) => {
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const ch = SIDE[y][x]; if (!ch || ch === '.') continue;
+        g.fillStyle = PAL[ch]; g.fillRect(x + dx + SOX, y + dy + PADY, 1, 1);
+      }
     };
-    R(2, LEG_A, 14, 3, 'p');
-    leg(2 + o.bx, 9, o.by, true);
-    leg(6 + o.fx, 10, o.fy, false);
-    // 몸통
-    R(2, 17 + B, 14, 14 - B, 'n'); R(1, 17 + B, 3, 5, 'N'); R(3, 17 + B, 11, 1, 'B');
-    R(2, 31, 14, 1, 'w'); R(2, 32, 14, 1, 'x');
-    // 팔 (주머니에 손) : 흰 줄 3개
-    const a = o.arm || 0;
-    R(5 + a, 18 + B, 8, 12, 'n');
-    R(5 + a, 18 + B, 1, 12, 'w'); R(8 + a, 18 + B, 1, 12, 'w'); R(11 + a, 18 + B, 1, 12, 'w');
-    R(7 + a, 28 + B, 4, 2, 'N');
-    // 머리 : 뒤로 풍성한 곱슬머리
-    R(0, 8 + B, 11, 9, 'h');
-    R(0, 11 + B, 3, 1, 'H'); R(2, 14 + B, 4, 1, 'H'); R(4, 9 + B, 4, 1, 'H'); R(7, 13 + B, 3, 1, 'H');
-    // 얼굴 옆 : 선글라스 / 마스크
-    R(10, 9 + B, 6, 8, 's');
-    R(9, 9 + B, 8, 3, 'g'); R(10, 9 + B, 4, 1, 'G');
-    R(3, 10 + B, 7, 1, 'g');
-    R(16, 12 + B, 1, 1, 's');
-    R(8, 12 + B, 8, 5, 'm'); R(9, 13 + B, 5, 1, 'P');
-    R(9, 9 + B, 6, 1, 'h');
-    // 모자 : 큰 둥근 모자 + 앞으로 나온 챙
-    R(3, 0 + B, 11, 1, 'c'); R(1, 1 + B, 14, 6, 'c'); R(4, 1 + B, 6, 1, 'p');
-    R(0, 6 + B, 3, 2, 'k');
-    R(11, 7 + B, 9, 2, 'k'); R(12, 7 + B, 7, 1, 'P');
+    const SM = 7;
+    put(0, SW - 1, 0, LEG_A - 1, 0, B);                 // 머리+몸통
+    put(0, SM, LEG_A, H - 1, o.bx, o.by);               // 뒷다리
+    put(SM + 1, SW - 1, LEG_A, H - 1, o.fx, o.fy);      // 앞다리
     return ol(c);
   }
 
-  // ---------- 뒷모습 (사다리) : 팔을 위로 올려 잡음 ----------
+  // ---------- 뒷모습 (사다리) : 정면 도트에서 앞면 요소를 지우고 팔을 올림 ----------
+  const BACK = ROWS.map((r, y) => {
+    let o = '';
+    for (let x = 0; x < r.length; x++) {
+      const ch = r[x];
+      if (y <= 8 && 'woxG'.includes(ch)) o += 'c';
+      else if (y >= 9 && y <= HEAD_END && x >= 3 && x <= 14 && ch !== '.' && ch !== 'k') o += ((x * 13 + y * 7) % 9 === 0 ? 'H' : 'h');
+      else if (y > HEAD_END && y < HEM_A && (x <= 2 || x >= 15)) o += '.';   // 주머니 팔 제거
+      else if (y > HEAD_END && y < HEM_A && ch !== '.' && !'nNB'.includes(ch)) o += ((x * 5 + y) % 7 === 0 ? 'N' : 'n');
+      else o += ch;
+    }
+    return o;
+  });
   function buildBack(o) {
-    const [c, g] = newC();
-    const R = (x, y, w, h, col) => { g.fillStyle = PAL[col]; g.fillRect(x + OX, y + PADY, w, h); };
-    R(2, 33, 14, 3, 'p');
-    R(2, 33 + o.ll, 7, 12, 'p'); R(2, 33 + o.ll, 1, 12, 'q');
-    R(1, 45 + o.ll, 8, 3, 'k'); R(1, 47 + o.ll, 8, 1, 'o');
-    R(9, 33 + o.lr, 7, 12, 'p'); R(15, 33 + o.lr, 1, 12, 'P');
-    R(9, 45 + o.lr, 8, 3, 'k'); R(9, 47 + o.lr, 8, 1, 'o');
-    R(8, 36, 2, 8, 'P');
-    R(2, 17, 14, 14, 'n'); R(5, 17, 8, 3, 'N'); R(3, 17, 12, 1, 'B');
-    R(2, 31, 14, 1, 'w'); R(2, 32, 14, 1, 'x');
+    const c = compose(BACK, [
+      [0, W - 1, 0, HEAD_END + 0, 0, 0],
+      [0, W - 1, ARM_A, HEM_B, 0, 0],
+      [0, MID, LEG_A, H - 1, 0, o.ll],
+      [MID + 1, W - 1, LEG_A, H - 1, 0, o.lr],
+    ]);
+    const g = c.getContext('2d');
     const arm = (x, top) => {
-      R(x, top, 3, 24 - top, 'n');
-      R(x, top, 1, 24 - top, 'w'); R(x + 2, top, 1, 24 - top, 'w');
-      R(x, top - 2, 3, 2, 's');
+      g.fillStyle = PAL.n; g.fillRect(x + OX, top + PADY, 3, 24 - top);
+      g.fillStyle = PAL.w; g.fillRect(x + OX, top + PADY, 1, 24 - top); g.fillRect(x + 2 + OX, top + PADY, 1, 24 - top);
+      g.fillStyle = PAL.s; g.fillRect(x + OX, top - 2 + PADY, 3, 2);
     };
     arm(0, o.al); arm(15, o.ar);
-    R(1, 8, 16, 9, 'h');
-    R(4, 12, 2, 1, 'H'); R(11, 10, 3, 1, 'H'); R(7, 14, 3, 1, 'H'); R(14, 13, 2, 1, 'H'); R(3, 15, 3, 1, 'H');
-    R(3, 0, 12, 1, 'c'); R(2, 1, 14, 7, 'c'); R(9, 0, 1, 7, 'P'); R(4, 1, 4, 1, 'p');
-    R(1, 7, 16, 1, 'k');
     return ol(c);
   }
 
   // ---------- 엎드리기 (옆모습, 오른쪽을 봄) ----------
   function buildProne() {
+    // 정면 도트를 옆으로 눕혀서(머리가 오른쪽) 같은 질감으로 사용
     const [c, g] = newC();
-    const ox = (CWD - 44) >> 1, oy = PADY + H - 16;
-    const R = (x, y, w, h, col) => { g.fillStyle = PAL[col]; g.fillRect(x + ox, y + oy, w, h); };
-    // 신발
-    R(0, 10, 7, 5, 'k'); R(0, 10, 3, 1, 'q'); R(0, 14, 7, 1, 'o');
-    // 바지
-    R(6, 5, 12, 10, 'p'); R(6, 5, 12, 1, 'q'); R(6, 9, 12, 1, 'P'); R(12, 10, 1, 5, 'P');
-    // 후드 밑단 (흰 띠)
-    R(18, 4, 2, 11, 'w'); R(19, 4, 1, 11, 'x');
-    // 상체
-    R(20, 3, 12, 12, 'n'); R(20, 3, 12, 1, 'B');
-    R(21, 8, 10, 1, 'w'); R(21, 10, 10, 1, 'w'); R(21, 12, 10, 1, 'w'); // 소매 줄
-    // 머리 : 머리카락 + 모자 + 선글라스 + 마스크
-    R(31, 4, 9, 10, 'h'); R(33, 5, 3, 1, 'H'); R(32, 11, 3, 1, 'H');
-    R(36, 6, 6, 3, 'g'); R(37, 6, 3, 1, 'G');
-    R(35, 9, 7, 5, 'm'); R(37, 10, 3, 1, 'P');
-    R(42, 8, 1, 1, 's'); R(36, 9, 1, 2, 's');
-    R(30, 0, 11, 6, 'c'); R(32, 1, 5, 1, 'p'); R(29, 4, 3, 2, 'k');
-    R(38, 5, 6, 2, 'k');
+    const ox = (CWD - H) >> 1, oy = PADY + H - W;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const ch = ROWS[y][x]; if (ch === '.') continue;
+      g.fillStyle = PAL[ch]; g.fillRect(H - 1 - y + ox, x + oy, 1, 1);
+    }
     return ol(c);
   }
 
