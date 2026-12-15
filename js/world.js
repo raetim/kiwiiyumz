@@ -78,7 +78,7 @@
         pipe('secret', '???', 19, 59, PINK, 'secret', 'exit'),
       ],
       spawn: { x: 49 * T + 2, y: 36 * T },
-      sign: { x: 824, y: 36 * T },
+      sign: { x: 832, y: 36 * T },
       kiwis,
       labels: [],
       decor: true,

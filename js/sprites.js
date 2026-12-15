@@ -369,11 +369,11 @@
 
   /* 조작 안내 표지판 : 왼쪽 = 방향키(이동) / 오른쪽 = 점프하는 캐릭터 + SPACE */
   SPR.sign = function () {
-    const W = 136, H = 112, BH = 92; // 보드 높이 92 + 기둥
+    const W = 120, BH = 76, H = 102; // 보드 높이 76 + 기둥
     const c = cv(W, H), g = g2(c);
     const f = (x, y, w, h, cc) => { g.fillStyle = cc; g.fillRect(x, y, w, h); };
     // 기둥
-    for (const px of [24, 104]) {
+    for (const px of [22, 90]) {
       f(px, BH - 2, 8, H - BH + 2, '#8a5424');
       f(px, BH - 2, 2, H - BH + 2, '#bb8140');
       f(px + 6, BH - 2, 2, H - BH + 2, '#5e3714');
@@ -389,39 +389,33 @@
     f(5, 5, W - 10, 1, '#fffaf0');
     f(5, BH - 6, W - 10, 1, '#e3d3ac');
     const rnd = PX.rng(5);
-    for (let i = 0; i < 30; i++) f(6 + Math.floor(rnd() * (W - 12)), 6 + Math.floor(rnd() * (BH - 12)), 1, 1, '#ead9b4');
+    for (let i = 0; i < 24; i++) f(6 + Math.floor(rnd() * (W - 12)), 6 + Math.floor(rnd() * (BH - 12)), 1, 1, '#ead9b4');
     for (const [nx, ny] of [[2, 2], [W - 4, 2], [2, BH - 4], [W - 4, BH - 4]]) f(nx, ny, 2, 2, '#e0c490');
     g.clearRect(0, 0, 1, 1); g.clearRect(W - 1, 0, 1, 1); g.clearRect(0, BH - 1, 1, 1); g.clearRect(W - 1, BH - 1, 1, 1);
 
-    // ---- 왼쪽 : 방향키 (가운데 x = 36)
-    const k = 15, gap = 2;
+    // ---- 왼쪽 : 방향키 (가운데 x = 31)
+    const k = 14, gap = 2;
     const clusterW = k * 3 + gap * 2;
-    const x0 = 36 - Math.floor(clusterW / 2), yTop = 14, yBot = yTop + k + gap;
+    const x0 = 31 - Math.floor(clusterW / 2), yTop = Math.floor((BH - (k * 2 + gap)) / 2), yBot = yTop + k + gap;
     keycap(g, x0 + k + gap, yTop, k, k);
     keycap(g, x0, yBot, k, k);
     keycap(g, x0 + k + gap, yBot, k, k);
     keycap(g, x0 + (k + gap) * 2, yBot, k, k);
-    arrowGlyph(g, 'up', x0 + k + gap + 4, yTop + 3, '#2b2d42');
+    arrowGlyph(g, 'up', x0 + k + gap + 3, yTop + 3, '#2b2d42');
     arrowGlyph(g, 'left', x0 + 3, yBot + 4, '#2b2d42');
-    arrowGlyph(g, 'down', x0 + k + gap + 4, yBot + 3, '#2b2d42');
+    arrowGlyph(g, 'down', x0 + k + gap + 3, yBot + 3, '#2b2d42');
     arrowGlyph(g, 'right', x0 + (k + gap) * 2 + 3, yBot + 4, '#2b2d42');
-    microText(g, 'MOVE', 36 - Math.floor(microW('MOVE') / 2), yBot + k + 10, '#6a4a20');
 
-    // ---- 가운데 구분선 (실선, 키와 떨어져 있음)
-    f(70, 12, 2, BH - 24, '#c9a96a');
-    f(70, 12, 1, BH - 24, '#e3c88e');
+    // ---- 가운데 구분선 (실선)
+    f(60, 12, 2, BH - 24, '#c9a96a');
+    f(60, 12, 1, BH - 24, '#e3c88e');
 
-    // ---- 오른쪽 : 점프 (가운데 x = 104)
-    const jp = SPR.player.jump[0].r;
-    const jx = 104 - Math.floor(jp.width / 2) + 1, jy = 8;
-    f(104 - 9, 62, 18, 2, '#d9c79a'); // 땅 그림자
-    g.drawImage(jp, jx, jy - 3);
-    // 점프 효과선
-    f(92, 61, 1, 3, '#d33f6c'); f(104, 63, 1, 3, '#d33f6c'); f(116, 61, 1, 3, '#d33f6c');
-    // 스페이스바
-    const sw = 44, sx = 104 - sw / 2, sy = 68;
+    // ---- 오른쪽 : 작은 점프 그림 + SPACE (가운데 x = 91)
+    const jp = SPR.miniJump();
+    g.drawImage(jp, 91 - Math.floor(jp.width / 2), 9);
+    const sw = 42, sx = 91 - sw / 2, sy = 49;
     keycap(g, sx, sy, sw, 14);
-    microText(g, 'SPACE', 104 - Math.floor(microW('SPACE') / 2), sy + 4, '#2b2d42');
+    microText(g, 'SPACE', 91 - Math.floor(microW('SPACE') / 2), sy + 4, '#2b2d42');
     return c;
   };
 

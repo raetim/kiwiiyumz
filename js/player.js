@@ -10,17 +10,18 @@
   const cv = PX.canvas, g2 = PX.g;
 
   const PC = {
-    hair: '#4a2f1c', hairHi: '#7a5236', hairLo: '#2a1709',
-    skin: '#f4cfa8', skinLo: '#d6a47c',
-    cap: '#25252d', capHi: '#4a4a58', capLo: '#121218',
-    white: '#f7f7f7', grey: '#c4c8d8', greyLo: '#8e94b0',
-    glass: '#08080e', glassHi: '#7f94cc',
-    mask: '#27322d', maskHi: '#43554c', maskLo: '#141c18',
-    navy: '#1f2f78', navyHi: '#3a52b4', navyLo: '#141d4e',
-    pants: '#2b2b34', pantsHi: '#4a4a58', pantsLo: '#16161c',
-    shoe: '#1a1a20', shoeHi: '#3f3f4d', sole: '#f1f1f1',
+    hair: '#7a4d2c', hairHi: '#b27a4a', hairLo: '#4d2d19',
+    skin: '#f7d3b0', skinLo: '#d9a67e',
+    cap: '#2c2c36', capHi: '#55556a', capLo: '#17171f',
+    white: '#fafafa', grey: '#cfd3e4', greyLo: '#8e94b0',
+    glass: '#15151d', glassMid: '#2e2e3e', glassHi: '#d3dcf7',
+    mask: '#33453a', maskHi: '#56705f', maskLo: '#1d2922',
+    navy: '#243a8c', navyHi: '#4465ca', navyLo: '#16235f',
+    pants: '#3a3a45', pantsHi: '#5d5d70', pantsLo: '#22222b',
+    shoe: '#1d1d25', shoeHi: '#454556', sole: '#f4f4f4',
     out: '#0a0912',
   };
+
   // 세로 배치 (귀여운 2.2등신 느낌: 큰 머리 + 짧은 몸)
   const TH = 8;   // 후드티 몸통 높이
   const PT = 37;  // 바지 윗선
@@ -87,14 +88,13 @@
       R(11, ty + H - 3, 12, 2, PC.navyLo);
       R(11, ty + H - 3, 12, 1, PC.navyHi);
     }
-    // 소매 (흰 줄 두 개) - 손은 주머니 속
-    const armH = sq ? 1 : 4, sh = sq ? 1 : 3;
-    L(5, ty + 2, 5 + sh, ty + 2 + armH, PC.navy, 5);
-    L(28, ty + 2, 28 - sh, ty + 2 + armH, PC.navy, 5);
-    L(4, ty + 2, 4 + sh, ty + 2 + armH, PC.white, 1);
-    L(6, ty + 2, 6 + sh, ty + 2 + armH, PC.white, 1);
-    L(31, ty + 2, 31 - sh, ty + 2 + armH, PC.white, 1);
-    L(29, ty + 2, 29 - sh, ty + 2 + armH, PC.white, 1);
+    // 소매 (흰 줄 세 개) - 손은 주머니 속
+    const armLen = sq ? 2 : 6;
+    for (const ax of [2, 27]) {
+      R(ax, ty + 2, 5, armLen, PC.navy);
+      for (const dx of [0, 2, 4]) R(ax + dx, ty + 2, 1, armLen, PC.white);
+      R(ax, ty + 2 + armLen, 5, 1, PC.navyLo);
+    }
     // 밑단
     R(6, ty + H, 22, 3, PC.white);
     R(6, ty + H + 3, 22, 1, PC.grey);
@@ -107,16 +107,19 @@
     EH(17, 19, 9, 7.5, PC.skin);
     EH(7.5, 20, 2.8, 6, PC.hair);
     EH(26.5, 20, 2.8, 6, PC.hair);
-    RH(6, 11, 22, 3, PC.hair);
-    RH(8, 14, 3, 1, PC.hair); RH(13, 14, 2, 1, PC.hair); RH(19, 14, 2, 1, PC.hair); RH(24, 14, 3, 1, PC.hair);
-    RH(9, 12, 2, 1, PC.hairHi); RH(20, 12, 3, 1, PC.hairHi);
+    RH(5, 11, 7, 4, PC.hair); RH(22, 11, 7, 4, PC.hair);
+    RH(12, 11, 10, 1, PC.hair);
+    RH(13, 12, 2, 2, PC.hair); RH(18, 12, 3, 2, PC.hair);
+    RH(7, 12, 2, 1, PC.hairHi); RH(24, 12, 2, 1, PC.hairHi); RH(13, 11, 2, 1, PC.hairHi);
     // 선글라스
-    RH(4, 14, 26, 2, PC.glass);
+    RH(5, 15, 24, 1, PC.glass);
     RH(5, 16, 11, 4, PC.glass);
     RH(18, 16, 11, 4, PC.glass);
-    RH(16, 14, 2, 4, PC.glass);
+    RH(16, 15, 2, 2, PC.glass);
+    RH(5, 18, 11, 2, PC.glassMid); RH(18, 18, 11, 2, PC.glassMid);
     for (const x of [5, 15, 18, 28]) RH(x, 19, 1, 1, PC.skin);
-    RH(7, 16, 2, 1, PC.glassHi); RH(20, 16, 2, 1, PC.glassHi);
+    RH(7, 16, 3, 1, PC.glassHi); RH(7, 17, 1, 1, PC.glassHi);
+    RH(20, 16, 3, 1, PC.glassHi); RH(20, 17, 1, 1, PC.glassHi);
     // 마스크
     EH(17, 23.5, 9.5, 5, PC.mask, (x, y) => y >= 20);
     RH(9, 20, 16, 1, PC.maskHi);
@@ -139,7 +142,7 @@
   /* =======================================================
      옆모습 (오른쪽 바라봄) : 걷기 / 점프
      ======================================================= */
-  function buildSide(pose) {
+  function buildSide(pose, raw) {
     const c = cv(CW, CH), g = g2(c);
     const { R, E, L } = tk(g);
     const hd = pose.headDy || 0;
@@ -168,11 +171,14 @@
     E(15, ty + 1, 8, 3.5, PC.navyHi);
     R(6, ty + H, 20, 3, PC.white);
     R(6, ty + H + 3, 20, 1, PC.grey);
-    // 앞쪽 팔 (소매 흰 줄 두 개)
-    L(14, ty + 2, 14 + sw, ty + 6, PC.navy, 5);
-    L(13, ty + 2, 13 + sw, ty + 6, PC.white, 1);
-    L(15, ty + 2, 15 + sw, ty + 6, PC.white, 1);
-    E(16 + sw, ty + 9, 2.3, 2.3, PC.skin);
+    // 앞쪽 팔 (소매 흰 줄 세 개) - 위/아래를 나눠 세로 줄이 깨지지 않게
+    const armSeg = (ax, y0, h) => {
+      R(ax, y0, 5, h, PC.navy);
+      for (const dx of [0, 2, 4]) R(ax + dx, y0, 1, h, PC.white);
+    };
+    armSeg(12, ty + 2, 3);
+    armSeg(12 + Math.round(sw / 2), ty + 5, 2);
+    E(14 + Math.round(sw / 2) + 2, ty + 9, 2.3, 2.3, PC.skin);
 
     // 머리
     const EH = (cx, cy, rx, ry, col, clip) => E(cx, cy + hd, rx, ry, col, clip ? (x, y) => clip(x, y - hd) : null);
@@ -181,13 +187,14 @@
     curlsOn(E, R, hd, [[3, 12, 3.2], [2.5, 17, 3.4], [3.5, 22, 3.2], [8, 25, 3.2], [14, 26, 2.6], [20, 10, 3]]);
     EH(21, 19, 6.5, 7, PC.skin);
     EH(12.5, 18, 3.2, 6.5, PC.hair);
-    RH(14, 11, 13, 3, PC.hair);
-    RH(17, 14, 2, 1, PC.hair); RH(22, 14, 2, 1, PC.hair);
-    RH(16, 12, 2, 1, PC.hairHi);
-    RH(4, 14, 26, 2, PC.glass);
+    RH(13, 11, 7, 4, PC.hair);
+    RH(20, 11, 3, 1, PC.hair); RH(21, 12, 2, 2, PC.hair);
+    RH(15, 12, 2, 1, PC.hairHi);
+    RH(4, 15, 26, 1, PC.glass);
     RH(16, 16, 13, 4, PC.glass);
+    RH(16, 18, 13, 2, PC.glassMid);
     RH(28, 19, 1, 1, PC.skin);
-    RH(18, 16, 2, 1, PC.glassHi);
+    RH(18, 16, 3, 1, PC.glassHi); RH(18, 17, 1, 1, PC.glassHi);
     EH(20, 23.5, 8, 5, PC.mask, (x, y) => y >= 20);
     RH(14, 20, 14, 1, PC.maskHi);
     RH(14, 23, 13, 1, PC.maskLo); RH(14, 25, 13, 1, PC.maskLo);
@@ -198,7 +205,7 @@
     RH(3, 10, 12, 2, PC.cap); RH(3, 12, 12, 1, PC.capLo);
     RH(15, 10, 17, 2, PC.cap); RH(15, 10, 17, 1, PC.capHi); RH(15, 12, 17, 1, PC.capLo);
     RH(19, 3, 9, 5, PC.capLo); RH(20, 4, 2, 3, PC.white); RH(23, 4, 2, 3, PC.white); RH(21, 5, 1, 1, PC.capLo);
-    return PX.outline(c, PC.out);
+    return raw ? c : PX.outline(c, PC.out);
   }
 
   /* =======================================================
@@ -248,13 +255,10 @@
 
     // 팔 (머리 옆으로 쭉 뻗어 사다리를 잡음)
     const arm = (side, high) => {
-      const sx = side === 'L' ? 6 : 28;
-      const dir = side === 'L' ? -1 : 1;
-      const hx = sx + dir * (high ? 3 : 4), hy = high ? 18 : 26;
-      L(sx, ty + 3, hx, hy, PC.navy, 4);
-      L(sx - 1, ty + 3, hx - 1, hy, PC.white, 1);
-      L(sx + 1, ty + 3, hx + 1, hy, PC.white, 1);
-      E(hx + 1.5, hy - 2, 2.4, 2.4, PC.skin);
+      const ax = side === 'L' ? 1 : 28, hy = high ? 16 : 24;
+      R(ax, hy, 5, ty + 5 - hy, PC.navy);
+      for (const dx of [0, 2, 4]) R(ax + dx, hy, 1, ty + 5 - hy, PC.white);
+      E(ax + 2.5, hy - 1.5, 2.6, 2.6, PC.skin);
     };
     arm('L', armUp === 'L');
     arm('R', armUp === 'R');
@@ -263,6 +267,33 @@
 
   SPR.playerAnchor = { x: 17 + OX, y: SY + 4 + OY };
   SPR.playerH = { stand: SY + 4, crouch: SY + 4 - 8 };
+
+  // 표지판용 작은 점프 그림 : 정확히 1/2 로 줄이고(블록 안에서 가장 많은 색 선택) 다시 외곽선
+  SPR.miniJump = function () {
+    const src = buildSide({ headDy: 0, back: { dx: -4, dy: -1 }, front: { dx: 4, dy: -4 }, sw: 5 }, true);
+    const w = src.width >> 1, h = src.height >> 1;
+    const sd = PX.g(src).getImageData(0, 0, src.width, src.height).data;
+    const out = cv(w + 2, h + 2), og = g2(out);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const cnt = {};
+        let n = 0;
+        for (let k = 0; k < 4; k++) {
+          const px = x * 2 + (k & 1), py = y * 2 + (k >> 1), i = (py * src.width + px) * 4;
+          if (sd[i + 3] < 128) continue;
+          n++;
+          const key = sd[i] + ',' + sd[i + 1] + ',' + sd[i + 2];
+          cnt[key] = (cnt[key] || 0) + 1;
+        }
+        if (n < 2) continue;
+        let best = null;
+        for (const k2 in cnt) if (!best || cnt[k2] > cnt[best]) best = k2;
+        og.fillStyle = 'rgb(' + best + ')';
+        og.fillRect(x + 1, y + 1, 1, 1);
+      }
+    }
+    return PX.outline(out, PC.out);
+  };
 
   SPR.buildPlayer = function () {
     const both = (cvs) => ({ r: cvs, l: PX.flip(cvs) });
