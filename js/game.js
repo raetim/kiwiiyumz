@@ -493,6 +493,14 @@
       }
     }
     if (P.y > World.H + 80) {
+      // 떨어진 자리 아래에 발판이 없으면 가장 가까운 발판 쪽으로 옮겨서 무한 낙하 방지
+      let bx = P.x, bd = 1e9;
+      for (const s of supports) {
+        if (s.pipe) continue;
+        const cx = Math.max(s.x1 + 16, Math.min(s.x2 - 16, P.x)), d = Math.abs(cx - P.x);
+        if (d < bd) { bd = d; bx = cx; }
+      }
+      P.x = bx;
       P.y = -60; P.vx = 0; P.vy = 4; P.kb = 0; P.blink = 60; P.climb = null; P.grounded = false;
       Snd.pop();
     }
