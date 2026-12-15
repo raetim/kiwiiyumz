@@ -307,7 +307,7 @@
     if (World.id !== 'main') { pelicans.length = 0; return; }
     if (--pelicanTimer <= 0) {
       pelicanTimer = 600 + Math.floor(Math.random() * 600);
-      if (pelicans.length < 2) spawnPelican();
+      if (pelicans.length < 3) spawnPelican();
     }
     const powered = P.big > 0 || P.fast > 0;
     const SC = P.big > 0 ? BIG : 1;
