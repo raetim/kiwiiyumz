@@ -361,7 +361,7 @@
   function playerFrame() {
     const A = SPR.player;
     const side = P.face > 0 ? 'r' : 'l';
-    if (mode === 'enter' || mode === 'leave' || mode === 'wipeIn' || mode === 'wipeOut') return A.idle[0];
+    if (mode === 'enter' || mode === 'leave' || mode === 'wipeIn' || mode === 'wipeOut') return A.jump[0].r;
     if (P.climb) return A.climb[Math.floor(P.climbAnim / 8) % 2];
     if (!P.grounded) return A.jump[0][side];
     if (P.crouch) return A.prone[0][side];
