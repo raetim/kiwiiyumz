@@ -342,7 +342,7 @@
         drops.push({ x: p.x, y: p.y + 6, vy: 0, kind: Math.random() < 0.5 ? 'poop' : 'cake', landed: false, born: tick });
       }
       if ((p.dir > 0 && p.x > cam.x + VW + 120) || (p.dir < 0 && p.x < cam.x - 120) || p.t > 1800) { pelicans.splice(i, 1); continue; }
-      // 플레이어를 공격하지 않음 : 위에서 밟히면 죽고, 거대화/스피드 상태에서 닿으면 날아감
+      // 날개로 툭 치는 약한 넉백만 있음 : 위에서 밟히면 죽고, 거대화/스피드 상태에서 닿으면 날아감
       if (p.t < 20) continue;
       const top = P.y - boxH() * SC;
       if (Math.abs(p.x - P.x) < 15 + HW * SC && P.y > p.y - 9 && top < p.y + 8) {
@@ -353,6 +353,11 @@
           p.st = 'dead'; p.t = 0; p.vx = (Math.random() - 0.5) * 2; p.vy = -2;
           P.vy = keys.jump ? -5 : -3.8; P.grounded = false; P.coyote = 0;
           fx.push({ x: p.x, y: p.y, t: 0 }); Snd.stomp();
+        } else if (P.blink <= 0) {
+          // 날개로 툭 치는 약한 넉백 (키위새보다 훨씬 짧음)
+          const away = P.x >= p.x ? 1 : -1;
+          P.kb = 16; P.kbvx = away * 2.8; P.vy = -2.4; P.grounded = false; P.climb = null; P.blink = 45; P.face = -away;
+          Snd.beep(260, 0.1, 0.05, 0, 130, 'sawtooth');
         }
       }
     }
