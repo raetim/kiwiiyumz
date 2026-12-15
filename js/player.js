@@ -272,26 +272,9 @@
   SPR.miniJump = function () {
     const src = buildSide({ headDy: 0, back: { dx: -4, dy: -1 }, front: { dx: 4, dy: -4 }, sw: 5 }, true);
     const w = src.width >> 1, h = src.height >> 1;
-    const sd = PX.g(src).getImageData(0, 0, src.width, src.height).data;
     const out = cv(w + 2, h + 2), og = g2(out);
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const cnt = {};
-        let n = 0;
-        for (let k = 0; k < 4; k++) {
-          const px = x * 2 + (k & 1), py = y * 2 + (k >> 1), i = (py * src.width + px) * 4;
-          if (sd[i + 3] < 128) continue;
-          n++;
-          const key = sd[i] + ',' + sd[i + 1] + ',' + sd[i + 2];
-          cnt[key] = (cnt[key] || 0) + 1;
-        }
-        if (n < 2) continue;
-        let best = null;
-        for (const k2 in cnt) if (!best || cnt[k2] > cnt[best]) best = k2;
-        og.fillStyle = 'rgb(' + best + ')';
-        og.fillRect(x + 1, y + 1, 1, 1);
-      }
-    }
+    og.imageSmoothingEnabled = false;
+    og.drawImage(src, 0, 0, src.width, src.height, 1, 1, w, h);
     return PX.outline(out, PC.out);
   };
 

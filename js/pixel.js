@@ -86,27 +86,22 @@
   };
 
   /* ---------- 4방향 외곽선 (스프라이트에 1px 여백 필요) ---------- */
+  // (캔버스 픽셀을 읽지 않는 방식 : 사파리 노이즈로 외곽선이 깜빡이는 문제 방지)
   PX.outline = function (src, color) {
     const w = src.width, h = src.height;
+    const tint = PX.canvas(w, h);
+    const tg = PX.g(tint);
+    tg.drawImage(src, 0, 0);
+    tg.globalCompositeOperation = 'source-in';
+    tg.fillStyle = color;
+    tg.fillRect(0, 0, w, h);
     const out = PX.canvas(w, h);
     const og = PX.g(out);
+    og.drawImage(tint, -1, 0);
+    og.drawImage(tint, 1, 0);
+    og.drawImage(tint, 0, -1);
+    og.drawImage(tint, 0, 1);
     og.drawImage(src, 0, 0);
-    const sd = PX.g(src).getImageData(0, 0, w, h).data;
-    const od = og.getImageData(0, 0, w, h);
-    const rgb = PX.hex2rgb(color);
-    const a = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : sd[(y * w + x) * 4 + 3]);
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        if (a(x, y) < 128 && (a(x - 1, y) >= 128 || a(x + 1, y) >= 128 || a(x, y - 1) >= 128 || a(x, y + 1) >= 128)) {
-          const i = (y * w + x) * 4;
-          od.data[i] = rgb[0];
-          od.data[i + 1] = rgb[1];
-          od.data[i + 2] = rgb[2];
-          od.data[i + 3] = 255;
-        }
-      }
-    }
-    og.putImageData(od, 0, 0);
     return out;
   };
 
