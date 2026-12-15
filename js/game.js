@@ -307,7 +307,7 @@
     const np = {
       x: dir > 0 ? cam.x - 40 : cam.x + VW + 40,
       y: 0, base: 0, dir, st: 'fly', t: 0, born: tick, vx: 0, vy: 0,
-      ph: Math.random() * 6, drops: Math.random() < 0.8 ? 1 + Math.floor(Math.random() * 2) : 0,
+      ph: Math.random() * 6, drops: Math.random() < 0.35 ? 1 : 0,
     };
     initPelican(np);
     pelicans.push(np);

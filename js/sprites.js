@@ -900,18 +900,20 @@
 
   /* 새똥 / 키위케이크 */
   function poopDrop() {
-    const c = cv(10, 14), g = g2(c);
+    const c = cv(12, 14), g = g2(c);
     const f = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-    f(4, 0, 2, 2, '#ffffff'); f(3, 2, 4, 3, '#ffffff'); f(2, 5, 6, 5, '#f4f4ee'); f(3, 10, 4, 2, '#d9d9d0'); f(4, 12, 2, 1, '#c9c9c0');
-    f(4, 6, 2, 2, '#6b5a3a');
-    return PX.outline(c, '#4a4a40');
+    f(5, 0, 2, 2, '#ffffff'); f(4, 2, 4, 2, '#ffffff'); f(2, 4, 8, 7, '#ffffff'); f(3, 11, 6, 1, '#eef0f6');
+    f(3, 5, 2, 1, '#dfe6ff'); // 하이라이트
+    f(4, 7, 1, 2, '#2b2b33'); f(7, 7, 1, 2, '#2b2b33'); // 눈
+    f(5, 9, 2, 1, '#e86a8a'); // 입
+    return PX.outline(c, '#6a7088');
   }
   function poopSplat() {
     const c = cv(18, 8), g = g2(c);
     const f = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-    f(2, 3, 14, 3, '#f4f4ee'); f(4, 1, 10, 2, '#ffffff'); f(0, 5, 18, 1, '#d9d9d0'); f(7, 2, 4, 3, '#7a6544'); f(8, 3, 2, 1, '#4a3a22');
-    f(1, 2, 2, 1, '#ffffff'); f(15, 2, 2, 1, '#ffffff');
-    return PX.outline(c, '#4a4a40');
+    f(3, 2, 12, 4, '#ffffff'); f(1, 4, 16, 2, '#ffffff'); f(5, 1, 8, 1, '#ffffff'); f(2, 5, 14, 1, '#eef0f6');
+    f(6, 3, 1, 2, '#2b2b33'); f(11, 3, 1, 2, '#2b2b33'); f(8, 5, 2, 1, '#e86a8a');
+    return PX.outline(c, '#6a7088');
   }
   function kiwiCake() {
     const c = cv(24, 22), g = g2(c);
