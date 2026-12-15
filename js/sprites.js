@@ -473,7 +473,30 @@
     const w = Math.max(8, Math.round(m.W * sc)), h = Math.max(8, Math.round(m.H * sc));
     const c = cv(w + 4, h + 4), g = g2(c);
     const f = (x, y, ww, hh, cc) => { g.fillStyle = cc; g.fillRect(x, y, ww, hh); };
-    f(0, 0, w + 4, h + 4, 'rgba(8,4,24,0.78)');
+    // 배경 : 맵 테마에 맞춰 축소해서 그림
+    const th = m.theme || 'black', iw = w, ih = h, rnd = PX.rng(7);
+    const bf = (y0, y1, col) => f(2, 2 + Math.round(y0 * ih), iw, Math.max(1, Math.round((y1 - y0) * ih)), col);
+    if (th === 'sky') {
+      ['#2f64d0', '#3b78e0', '#4a88ea', '#5f9cf2', '#78b0f8', '#93c4fc'].forEach((col, i) => bf(i * 0.1, (i + 1) * 0.1 + 0.01, col));
+      for (let n = 0; n < 6; n++) f(2 + Math.floor(rnd() * (iw - 12)), 2 + Math.floor(rnd() * ih * 0.5), 8 + Math.floor(rnd() * 6), 2, '#ffffff');
+      bf(0.6, 0.78, '#2450b0'); bf(0.6, 0.62, '#9fc8ff');
+      for (let x = 0; x < iw; x++) {
+        const hh = Math.round(ih * (0.1 + 0.05 * Math.sin(x / 9) + 0.03 * Math.sin(x / 4.3)));
+        f(2 + x, 2 + Math.round(ih * 0.78) - hh, 1, hh + 1, '#3d9970');
+      }
+      bf(0.78, 1, '#d9822b');
+      for (let y = 0; y < Math.ceil(ih * 0.22); y += 2) for (let x = (y / 2) % 2 ? 0 : 2; x < iw; x += 4) f(2 + x, 2 + Math.round(ih * 0.78) + y, 2, 2, '#c26f1f');
+      bf(0.78, 0.8, '#5cc03a');
+    } else if (th === 'cave') {
+      f(0, 0, w + 4, h + 4, '#2d1040');
+      for (let y = 2; y < h + 2; y += 3) f(2, y, iw, 1, '#3a1650');
+    } else if (th === 'room') {
+      f(0, 0, w + 4, h + 4, '#f6ebb8');
+      bf(0.88, 1, '#8a6429'); bf(0.55, 0.57, '#e2d08a');
+    } else if (th === 'space') {
+      f(0, 0, w + 4, h + 4, '#02020a');
+      for (let n = 0; n < 22; n++) f(2 + Math.floor(rnd() * iw), 2 + Math.floor(rnd() * ih), 1, 1, rnd() < 0.3 ? '#bfe9ff' : '#ffffff');
+    } else f(0, 0, w + 4, h + 4, '#000');
     f(0, 0, w + 4, 1, '#24dfd9'); f(0, h + 3, w + 4, 1, '#24dfd9'); f(0, 0, 1, h + 4, '#24dfd9'); f(w + 3, 0, 1, h + 4, '#24dfd9');
     const X = (x) => 2 + Math.round(x * sc), Y = (y) => 2 + Math.round(y * sc);
     const R = (x, y, ww, hh, cc) => f(X(x), Y(y), Math.max(1, Math.round(ww * sc)), Math.max(1, Math.round(hh * sc)), cc);
