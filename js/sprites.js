@@ -743,7 +743,25 @@
     kiwiSlice(g, 15, 8, 3);
     return PX.outline(c, '#2e4a3a');
   }
-  SPR.buildFood = function () { SPR.parfait = parfaitImg(); SPR.juice = juiceImg(); };
+
+  function bingsuImg() {
+    const c = cv(24, 26), g = g2(c);
+    const f = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+    // 얼음 산
+    f(5, 9, 14, 5, '#f4fbff'); f(7, 6, 10, 4, '#ffffff'); f(9, 4, 6, 3, '#ffffff');
+    f(6, 10, 3, 2, '#bfe9a0'); f(13, 9, 4, 3, '#a6dd78'); f(10, 6, 3, 2, '#bfe9a0'); f(8, 12, 8, 1, '#d6eeff');
+    // 그릇
+    for (let y = 13; y <= 20; y++) {
+      const ins = Math.floor((y - 13) / 3);
+      f(2 + ins, y, 20 - ins * 2, 1, y === 13 ? '#ffffff' : y <= 15 ? '#cfeaf5' : '#9fd0e6');
+    }
+    f(9, 21, 6, 2, '#9fd0e6'); f(6, 23, 12, 2, '#7fb8d2');
+    // 키위 조각 + 숟가락
+    kiwiSlice(g, 8, 8, 3); kiwiSlice(g, 16, 7, 3);
+    f(20, 3, 2, 8, '#d8d8e0'); f(19, 1, 4, 3, '#eeeef4');
+    return PX.outline(c, '#2e4a3a');
+  }
+  SPR.buildFood = function () { SPR.parfait = parfaitImg(); SPR.juice = juiceImg(); SPR.bingsu = bingsuImg(); };
 
   SPR.build = function () {
     SPR.kiwiBase = kiwiBase();

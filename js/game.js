@@ -23,9 +23,9 @@
   const STEP = 1000 / 60;
   const KB_T = 52; // 넉백 지속 틱
   const birds = [];
-  const blocks = [], pops = [], foods = [];
+  const blocks = [], pops = [], foods = [], ghosts = [], streaks = [];
   let foodTimer = 600, foodMap = '';
-  const BIG = 2, FOOD = { parfait: { cost: 10, name: 'GIANT', ticks: 720 }, juice: { cost: 5, name: 'SPEED', ticks: 600 } };
+  const BIG = 2, FOOD = { parfait: { cost: 30, ticks: 720 }, bingsu: { cost: 50, ticks: 720 }, juice: { cost: 10, ticks: 600 } };
   let blockTimer = 420, blockMap = '';
   let birdTimer = 240;
 
@@ -44,7 +44,7 @@
   const P = {
     x: 0, y: 0, vx: 0, vy: 0, face: 1, grounded: false, crouch: false,
     coyote: 0, jbuf: 0, climb: null, climbCd: 0, climbAnim: 0, walkT: 0,
-    safe: { x: 0, y: 0 }, blink: 0, sink: 0, wasGrounded: false, kb: 0, kbvx: 0, big: 0, fast: 0, toast: 0, toastTxt: '',
+    safe: { x: 0, y: 0 }, blink: 0, sink: 0, wasGrounded: false, kb: 0, kbvx: 0, big: 0, fast: 0, hijump: 0, toast: 0, toastTxt: '',
   };
   let needRelease = false; // 파이프에서 막 나왔을 때 ↓ 를 한 번 떼야 다시 들어감
   let activePipe = null;
@@ -182,6 +182,11 @@
       const b = birds[i];
       b.t++;
       if (b.st === 'dead') { if (b.t > 40) birds.splice(i, 1); continue; }
+      if (b.st === 'fly') {
+        b.x += b.vx; b.y += b.vy; b.vy += 0.28;
+        if (b.t > 110 || b.y > World.H + 60) birds.splice(i, 1);
+        continue;
+      }
       b.x += b.dir * 0.55;
       if (b.x < b.x1) { b.x = b.x1; b.dir = 1; } else if (b.x > b.x2) { b.x = b.x2; b.dir = -1; }
       for (const pp of World.pipes) {
@@ -189,12 +194,17 @@
         if (b.x + 11 > pp.x && b.x - 11 < pp.x + pp.w) b.dir = b.x < pp.x + pp.w / 2 ? -1 : 1;
       }
       if (Math.abs(b.x - P.x) > VW * 1.6 || tick - b.born > 3600) { birds.splice(i, 1); continue; }
-      if (P.blink > 0 || P.climb || b.t < 20) continue;
+      const powered = P.big > 0 || P.fast > 0;
+      if ((P.blink > 0 && !powered) || (P.climb && !powered) || b.t < 20) continue;
       const SCB = P.big > 0 ? BIG : 1;
       if (Math.abs(b.x - P.x) < HW * SCB + 10 && P.y > b.y - 17 && P.y - boxH() * SCB < b.y) {
-        if (P.big > 0 || (P.vy > 0.3 && P.y < b.y - 5)) {
+        if (powered) {
+          b.st = 'fly'; b.t = 0; b.vx = (b.x >= P.x ? 1 : -1) * (6 + Math.random() * 2); b.vy = -6 - Math.random() * 1.5;
+          fx.push({ x: b.x, y: b.y - 8, t: 0 });
+          Snd.stomp();
+        } else if (P.vy > 0.3 && P.y < b.y - 5) {
           b.st = 'dead'; b.t = 0;
-          if (P.big <= 0) { P.vy = keys.jump ? -5 : -3.6; P.grounded = false; P.coyote = 0; }
+          P.vy = keys.jump ? -5 : -3.6; P.grounded = false; P.coyote = 0;
           fx.push({ x: b.x, y: b.y - 8, t: 0 });
           Snd.stomp();
         } else {
@@ -276,7 +286,7 @@
       const c = cands[Math.floor(Math.random() * cands.length)];
       const x = c.lo + Math.random() * (c.hi - c.lo);
       if ((World.items || []).some((it) => Math.abs(it.x - x) < 44)) continue;
-      foods.push({ x, y: c.s.y, kind: Math.random() < 0.5 ? 'parfait' : 'juice', born: tick, cd: 0 });
+      foods.push({ x, y: c.s.y, kind: ['parfait', 'bingsu', 'juice'][Math.floor(Math.random() * 3)], born: tick, cd: 0 });
       fx.push({ x, y: c.s.y - 14, t: 0 });
       return;
     }
@@ -285,6 +295,14 @@
     if (foodMap !== World.id) { foodMap = World.id; foods.length = 0; foodTimer = 360; }
     if (P.big > 0) P.big--;
     if (P.fast > 0) P.fast--;
+    if (P.hijump > 0) P.hijump--;
+    for (let i = ghosts.length - 1; i >= 0; i--) { if (++ghosts[i].t > 16) ghosts.splice(i, 1); }
+    for (let i = streaks.length - 1; i >= 0; i--) { if (++streaks[i].t > 12) streaks.splice(i, 1); }
+    if (P.fast > 0 && P.vx !== 0 && !P.climb && tick % 2 === 0) {
+      const fr0 = playerFrame();
+      if (fr0 && fr0.img) ghosts.push({ x: P.x, y: P.y, fr: fr0, t: 0 });
+      if (P.grounded) streaks.push({ x: P.x - P.face * 10, y: P.y - 4 - Math.random() * 34, dir: P.face, t: 0, len: 8 + Math.floor(Math.random() * 10) });
+    }
     if (P.toast > 0) P.toast--;
     if (--foodTimer <= 0) {
       foodTimer = 900 + Math.floor(Math.random() * 600);
@@ -299,12 +317,12 @@
         const def = FOOD[f.kind];
         if (kiwiCount >= def.cost) {
           kiwiCount -= def.cost;
-          if (f.kind === 'parfait') P.big = def.ticks; else P.fast = def.ticks;
+          if (f.kind === 'bingsu') P.big = def.ticks; else if (f.kind === 'parfait') P.hijump = def.ticks; else P.fast = def.ticks;
           fx.push({ x: f.x, y: f.y - 14, t: 0 });
           foods.splice(i, 1);
           Snd.power();
         } else if (f.cd === 0) {
-          f.cd = 90; P.toast = 80; P.toastTxt = 'NEED ' + def.cost + ' KIWI';
+          f.cd = 90;
           Snd.deny();
         }
       }
@@ -382,7 +400,7 @@
     /* 점프 */
     if (P.grounded) P.coyote = 5; else if (P.coyote > 0) P.coyote--;
     if (P.jbuf > 0 && P.coyote > 0) {
-      P.vy = -JUMP_V;
+      P.vy = -JUMP_V * (P.hijump > 0 ? 1.7 : 1);
       P.jbuf = 0;
       P.coyote = 0;
       P.grounded = false;
@@ -621,6 +639,15 @@
     }
     for (const b of birds) {
       if (b.x < sx - 40 || b.x > sx + VW + 40 || b.y < sy - 30 || b.y > sy + VH + 30) continue;
+      if (b.st === 'fly') {
+        const im = SPR.bird[0].r, q = Math.floor(b.t / 3) % 4;
+        ctx.save();
+        ctx.translate(Math.round(b.x - sx), Math.round(b.y - 9 - sy));
+        ctx.rotate((q * Math.PI) / 2);
+        ctx.drawImage(im, -Math.floor(im.width / 2), -Math.floor(im.height / 2));
+        ctx.restore();
+        continue;
+      }
       const side = b.dir > 0 ? 'r' : 'l';
       const img = b.st === 'dead' ? SPR.birdDead[side] : SPR.bird[Math.floor(b.t / 10) % 2][side];
       ctx.drawImage(img, Math.round(b.x - img.width / 2 - sx), Math.round(b.y - img.height - sy + 1));
@@ -635,7 +662,12 @@
       const img = SPR[f.kind], bob = Math.round(Math.sin(tick / 12) * 2);
       const fx0 = Math.round(f.x - img.width / 2 - sx), fy0 = Math.round(f.y - img.height - 3 - sy + bob);
       ctx.drawImage(img, fx0, fy0);
-      PX.drawText(ctx, FOOD[f.kind].name + ' -' + FOOD[f.kind].cost, Math.round(f.x - sx), fy0 - 14, { align: 'center', color: '#ffffff', outline: '#1b0a30', size: 12, thr: 100 });
+    }
+    for (const s of streaks) {
+      const a = 1 - s.t / 12;
+      ctx.fillStyle = a > 0.5 ? '#ffffff' : '#bfe9ff';
+      const x0 = Math.round(s.x - sx - (s.dir > 0 ? s.len : 0) - s.dir * s.t * 1.5);
+      ctx.fillRect(x0, Math.round(s.y - sy), Math.max(2, Math.round(s.len * a)), 1);
     }
     for (const p of pops) ctx.drawImage(SPR.kiwi[p.t >> 2 & 3], Math.round(p.x - 9 - sx), Math.round(p.y - 9 - sy));
     for (const f of fx) ctx.drawImage(SPR.sparkle[Math.min(3, Math.floor(f.t / 4))], f.x - 12 - sx, f.y - 12 - sy);
@@ -651,6 +683,17 @@
         hctx.imageSmoothingEnabled = false; // 안티에일리어싱 금지
         hctx.drawImage(im, pr.x - sx - w / 2, pr.y - sy - h / 2, w, h);
       }
+    }
+    for (const gh of ghosts) {
+      if (!gh.fr.img.width) continue;
+      const gw = gh.fr.img.width * SPR.PK, gh2 = gh.fr.img.height * SPR.PK;
+      hctx.setTransform(SDEV, 0, 0, SDEV, 0, 0);
+      hctx.imageSmoothingEnabled = false;
+      hctx.save();
+      hctx.globalAlpha = 0.5 * (1 - gh.t / 16);
+      hctx.translate(Math.round((gh.x - sx) * SDEV) / SDEV, Math.round((gh.y - sy + 1) * SDEV) / SDEV - gh2);
+      if (gh.fr.flip) { hctx.scale(-1, 1); hctx.drawImage(gh.fr.img, -gw / 2, 0, gw, gh2); } else hctx.drawImage(gh.fr.img, -gw / 2, 0, gw, gh2);
+      hctx.restore();
     }
     const fr = playerFrame();
     if (fr && fr.img && fr.img.width && !(P.blink > 0 && Math.floor(P.blink / 3) % 2 === 0)) {
@@ -697,16 +740,14 @@
     ctx.drawImage(SPR.kiwiIcon, 6, 5);
     const n = String(kiwiCount).padStart(3, '0');
     PX.drawText(ctx, 'x ' + n, 28, 5, { color: '#ffffff', outline: '#1b0a30', size: 16 });
-    // 효과 남은 시간
-    let hy = 26;
-    for (const [lab, v, mx2, col] of [['GIANT', P.big, FOOD.parfait.ticks, '#f4b6d6'], ['SPEED', P.fast, FOOD.juice.ticks, '#9ad44a']]) {
+    // 효과 남은 시간 (글자 없이 막대만)
+    let hy = 28;
+    for (const [v, mx2, col] of [[P.big, FOOD.bingsu.ticks, '#f4b6d6'], [P.hijump, FOOD.parfait.ticks, '#ffd84e'], [P.fast, FOOD.juice.ticks, '#9ad44a']]) {
       if (v <= 0) continue;
-      PX.drawText(ctx, lab, 8, hy, { color: col, outline: '#1b0a30', size: 12, thr: 100 });
-      ctx.fillStyle = '#1b0a30'; ctx.fillRect(50, hy + 3, 52, 7);
-      ctx.fillStyle = col; ctx.fillRect(51, hy + 4, Math.round(50 * v / mx2), 5);
-      hy += 14;
+      ctx.fillStyle = '#1b0a30'; ctx.fillRect(6, hy, 54, 7);
+      ctx.fillStyle = col; ctx.fillRect(7, hy + 1, Math.round(52 * v / mx2), 5);
+      hy += 10;
     }
-    if (P.toast > 0) PX.drawText(ctx, P.toastTxt, Math.round(P.x - cam.x), Math.round(P.y - cam.y - boxH() * (P.big > 0 ? BIG : 1) - 16), { align: 'center', color: '#f42b83', outline: '#fff6c8', size: 12, thr: 100 });
     // 음소거
     const sp = Snd.muted ? SPR.spOff : SPR.spOn;
     const mx = VW - sp.width - 8, my = 8;
