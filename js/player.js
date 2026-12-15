@@ -1,56 +1,40 @@
 'use strict';
 /* =========================================================
-   PLAYER : kiwiiyum 도트 캐릭터
-   - 보내주신 캐릭터 시트(정면/숨쉬기/좌우 이동/엎드림/점프/사다리)를
-     같은 비율로 도트화한 데이터입니다. 모든 동작이 같은 그림체입니다.
-   - 브랜드 글자/로고는 도트로 뭉개져 알아볼 수 없는 크기입니다
+   PLAYER : 보내주신 캐릭터 이미지를 그대로 사용 (img/p_*.png)
+   - 별도의 고해상도 캔버스에 그려서 화질이 줄지 않습니다
    ========================================================= */
 (function () {
   const SPR = window.SPR;
-  const cv = PX.canvas, g2 = PX.g;
-  const OUT = '#08070a';
-  const PALC = ["#f8f6f4", "#a29da5", "#6f605c", "#585c6c", "#605455", "#54515a", "#3b548a", "#45506e", "#594945", "#504c56", "#4e4c57", "#4d4853", "#4a4855", "#354876", "#48454e", "#4d3c38", "#443c43", "#403e48", "#3e3437", "#333a56", "#35333a", "#312b30", "#2d2123", "#1e2b4a", "#130f1c", "#050013", "#0c0000", "#000000"];
-  const D = {"f0":[".............rrrr.............","..........rrrkehhrrr..........","........rhebb55h5eehhr........",".......reaa5555559ahhhk.......","......aba99555555aaaehkk......",".....reh555e55hbbah55bhhk.....",".....eehb553a5ec5555hhhhkr....",".....ahh50bb555ceecaehhhkr....","....rek55000000000000hhkhl....","....reh5h000000000000mhkkk....","....hhh5hhhh0hheeehh0hhkhk....","....rhhbehhrrrrrhpehhhhhhk....","...rlkrrceacaacccbchrrrhkkr...","..imrkheaaacaaaaa9aeehhkrrif..",".qfirhechhrrooo5rhhcchkkkrmfr.","r.q48rhrrrm184888rrheehrr822lr","r.8822m4foo0888f8m0rrrr84f88mr",".m8f244rrrrr20000rrrrrr842l8f.",".rf82mrh1kkkor0001hlmmmr24m88.",".iii4frlhloool00reelmoof48iffr","qf884fmmmooom0000klmooof8f8f.r","f.m8if2mroomr44488mmorr4fffqq.","r.rfff28088444444848808ii88...","...ffii8ir88844448ggffffi8m...","...mfmfffrjrgg44girrjffoo.....",".....mmipnddrq000rjjdn8.......",".......o60nddj00dddnn0n.......",".......0066dnn1odn66600.......","......r006666d1nd6666600......","......006d6666d366066d00r.....",".....r006d66663360006600r.....",".....r00dn6666336600nn000.....",".....r00dd6d6dd36666od00r.....",".....rd00n6666dd6666d000r.....","......ddnd6666dd66666ddd......",".......jdd6666dd6666ddd.......","........rddddd33ddddjnr.......","........rhrr0000000d5r........","........r553rr000r9359r.......","........53333hrk53333br.......",".......r333335pm333335r.......",".......r333333rm333333r.......",".......5533335rr3333359.......","......rh333339egb53333br......","......r3355b33rr33b9953r......","......r55p0rreor55r00r9er.....","......rcae0b9mrrh3ehh5ogr.....","......r0012202rr0011220r......",".......rrrrrrr..rrrrrrr......."],"f1":[".............rrrr.............","..........rrrrhhkrrr..........","........rreee55hheeekkr.......",".......re55aa5aaaaaebhkr......","......re555955555555cchkr.....",".....ree55bhh35bb5555chhkr....",".....hhhea5a3c5e5aaebehehr....","....rh5ha0555aeeeecbae5khr....","....r9h5e000000000000ebkhlr...","....rekb0000000000000hehhkr...","....rhl5cchh0hheb9eh0kehhkr...","....rkkb5olhrrrperrkkkkkehr...","...rrkkrhha55555aeherrrkhhr...","..rireeeaaa55555aa55eeehormm..",".rmmmec5cccrroorrheeaehhhrfmr.","..m8frraari188f88rrherehr888r.","r.m2228880m00fimfm0rrrr84888mr","r.482i4rr0rrr0000rrrrrr842mf8.",".r8i2i2r1kkmoo00012mmlmq2fmfr.","..fi84qrllmmom00rohlmoor8ffffm",".f88f42lmoommr000klmmoom4fffir","rli8f82mrrmll44248rmorm4fffi..","rmr8fmf80844444444448088fffm..",".r.m8mf8fr88844444488ffi8fm...","...mfmfffpjrrg84gfrrnfffmi.r..",".....mfipnjjjr00rrjjjrlpo.....",".......ro0jddd00dd6no0o.......",".......0066dndn0dndd600.......","......r0066666d16666660p......","......r06d6666d366066d00r.....",".....r006d6666d16000pj000.....",".....r00dnd666d16600ndd00.....",".....r00ddn666d3666dnd00d.....","......d00d6666616666dd00d.....","......rdd666666d66666ndd......",".......nrd6666d16666djjr......","........rddddnn3dddnjnr.......","........reor0000000rnr........","........553arr0r0r55he........","........53335hrrb5333er.......",".......r333333rr53333br.......",".......o333335rr333339r.......","......r5533335er3333399.......","......r533335eer553333hr......",".....ra559b553hr3359955r......","......5hr00r55erhhr00r9er.....","......r59eeboehrl55005rgr.....","......r0111111rr1012220r......",".......rrrrrrr..rrrrrrr......."],"wA":[".............rrrr.............","..........rrreehhrrhr.........","........rr55beemmhheehr.......",".......r555aaae5a55ehhhkr.....","......r95aaaaa55a5555eehkr....","......5eaaa55h5a55555heehk....",".....r55555h5hbbaaaabchehkr...",".....r55555ahhcbbbbbbbhkhkk...",".....r000000heeccbbbabekahk...",".....r0e0000hobbbbccbbeeehk...","....rrreabhhhmbbbbbbbahlehk...","...rbbaarrrehobbbbbbbhhhekrr..",".rrebbaccechrreeehhhkhkrro4ir.","rracecbaaeehrr4882222f2482fmm.","rabcbcccccrr882ff222282244ifm.",".rrrrrrrr000q842842222228f88mr",".....rrr00000f2f28422242f4i8fr",".....r0kmmrrrr282822222822i4m.",".....rhkmmr000222282f2i2f88ff.",".....rkmml00002422f22f44ff8ifr",".....rlmmr000q882ff22f4fi8fi.r","......m224448f822ff8f8flffio..",".......2244488822ffffffffii...",".......rm444ff4o8rfiiilmmli...",".........rrrrddddjonrl.m......","............rddn00djr.........","............ndd6006dj.........","............d666000ddr........","...........r06666006dd........","...........r00n66006nnr.......","...........p6ddpd060dnr.......","...........666dn60606dr.......","...........d666d6000ddr.......","...........d66dd60djrjr.......","...........rdddo0rrrp0r.......","............pr00r0000r........","............reerepoekr........","............r555555ahr........","............5555555ekhr.......","...........o333555ahkhr.......","...........5333555hrher.......","..........rc53355ehh9br.......","..........33355baekhehr.......",".........r335555aeke55er......",".........rrrr5555krehe5r......",".........rhbblh55hrrrrehr.....",".........r0e5kekkkrhheh1r.....",".........r0000011r00000r......","...........rrrrrr.r0rrr......."],"wB":[".............rrrrr............","..........rrrrkhkrrrr.........","........rr5baaea5hhherr.......",".......555555ah5555khekk......","......rca5555e555555keekr.....",".....rhh5555ah55aa55ahehkr....",".....0555aahkkbbaaaaahehkr....",".....0005aeeebbbbaaaaakehkr...",".....0000000hhabbbbbbbkbhkr...","....rrkhee0hhhabbbcbbckehkr...","...raaahrmeeehebbecccelkkkr...",".rhecaaaehhrrkhehhehhhkkrrmq..","rbeecbaaceheerrrrrrorrr8f8ifm.","rbcbbccaaaehr88844288222288o..",".raabeec9rr1m2288222f422248f.r","....rrrrr1000222ff822442f4if8r","....rm03lm0m0r282f8822f2i2i8q.","....r03kmmr000m22282f2f2l4f4q.","....rlkllm0000m242f2f84fff8ffr","....rmlll400008222f24i28fi8mmr",".....fr4444228842888iff4lfmq..","......l4444244842f88f8f8fmm...",".......r8444488ppmliiimm......","........rrrrrrjdddnomorr......","............rddopnnr..........","...........pdd6000djr.........","...........odd66006dr.........","...........oddd6000dn.........","...........000d6060djr........","...........606dd600dor........","..........r666dd600dpd........","..........r666j6600drd........","..........r666dddd0nrd........","..........nddddo0rrn0n........","...........rr00000000r........","...........rc5rrrrogr.........","...........r3359555er.........","...........r535555arr.........","...........r333555ahhr........","...........r33355bhecr........","...........533355erhehr.......","..........r5a3555hrh9err......",".........r55555bbhrh9o2r......","........roor55555hrrkg1r......","........b959oee55hrek00r......","........00be01reehr000r.......","........r0000000orrrr.........","..........rrrrrrr.............",".............................."],"jump":[".............rrrr............","..........rrrlhhhrrr.........","........hea5aaehbhkhhr.......","......r555959aa55aahhhhr.....","......r55555aah555555ehk.....",".....rh555555ahh99a9akhkr....",".....rh5355aa5kcbbeebhkkk....","....r005555aabh5abeeehlkk....","....r0000000000kbbbbehlkkrmr.","....rkkkhhhhc0hkcccebekklrm..","...rrrrrrrrheehkcccbehkhrfii.","..reeeeebbahkrrrhhhrrr8f888m.",".reeeeeeebachlrr8f24488f2848.","rceeeeeeecarrrr22f842822f48ir","rrrrrrrrrrr000m282ff2242f8frr","..q004r1hkll0rrr82222288mfq..","..r008rhllmrr000442f444f8lif.","..r00qrklmmr00004f2i4iff4frr.","...0mmgrrrr44rf4f8ifm88ffmi..","...r00ro4422244488oii8ff.r...","....r0d6444448grrnjprmo......","......ddjrrrr0onnn60no.......",".......rrnnjnnnodd6000.......","...........rdj66666600r......","...........rd1d066d600r......","...........rd1606dddd00r.....","...........rd3666dd6600r.....","........rrrrp3dddddd000......","......rr5555550njnn000r......","......r555555590000q00.......","......rh5555e5b55000rr.......","......rkoo5ekkg335ehr........",".......0000rhmk55559h........",".......rgg00he555555br.......","........kge00e555555he.......",".........59900e55555ehr......","..........el1rre555e5e2r.....","...........rr.r9beh9br1r.....","...............r5559rr1......","...............rrrere0r......","................rrrhh0r......","................r9hg00.......","................rg000r.......",".................rrrr........"],"back":["............rrrr............",".........rrroehkrrrr........",".......raeakhkkbhhherr......","......r9aahaaah5achehhr.....",".....raahhaaaaeaaaakhhk.....",".....hbhaaa999eaaaaahhkr....","....reahaaaa55eaaaa55hehr...","....reeaaaaaaahaaaaaahhhr...","....e5hcaa55rrrr5aaachekr...","....rek9aa558448raaaaehkr...","....heh5aarf4884frebaeehr...","...mrehea5rrrr4rfrcbahehrr..",".rim8rmhh5reeee5braehkrrmfi.","..o8824rrrrrrrrrrrrrrrr88fi.","r..2822284f22282f4m42f284i.r","r.484f2l222f222224282i424ff.",".iff8f2i2f2f2422242822f488m.","..mffiff2f2f22242f22f2i8fff.",".iffff8f428f282888882i8i8ifr",".i.8iffi4fff2f2ff84f2ffffr.r","...ilff8iifii8f8f8ffi8iff...","...milfff8liifff8iof8fffm...","....iiilrrrirffrfrirfif.....",".......2ojnddjjjdddjr.......",".......r66dnndjjj6660o......","......r066666ddd666d0o......","......0066666666666n60......","......0666666666666d60o.....",".....r06dd666666666dd00.....",".....006jd6666d666dodd0r....",".....60drd66ddddd66ddd0r....",".....r6djd66666666ddjdr.....",".....rddp0jjrddddr0rjdr.....","......r0rrr0000000rrrn......",".......roeep5rrrrl5er.......",".......ra55555ga533br.......",".......r5535brr55355h.......",".......e55555er53555hr......","......m955555er5555aee......","......eh5555eerb5555her.....","......h555eh55rc5eebbhr.....","......rbm0rrherer0rreb......","......r0heb9orrleeehor......",".......r00110rr000111r......",".......rrrrrr..rrrrrr.......","............................","............................"],"prone":["...........rrrrr..............................",".........rrrhhhrrrr...........................",".......rrhbehhmlhhhhr.........................","......ehhaah5abeahhhhrr.......................",".....re55aa5559baakhhhr.......................","....re55555555aabbahhhkr......................","....r5555h555aaabccehehr......................","...rh55hhhaaaaabbcbaehhkr.....................","...rehaaa5bhhhbbbaaahkkkrf..r.................","...rc0ca55beaaaabbbbhhhkmmlq..................","...r0000000055ekcbcchhhkr8qlm.................","...rh000000000hkaaaahkhr444mrrr6dr.hrrreer....","..rer55hheehhhbe5aecho444fffojjddd00reeh5hr...",".rha5aerrlrrrrorrrhrr22424iihjddd6d00heo5hr...","rea5aaaaaacchehhkk4f8f442ffmmdd6d66r0o555r0rr.",".raaaaaaaaccaehhri82f4m48ffgjn666ddr00335kk0r.","..rrra55acccccr28fm2mff8lffnnd66666p005555o00.","...r4rrrrrrrl22rrrrr8ffiigojd666666r005555550r","....qmrkkllllr00rjdddd0jjjjj66666ddr005355le0r","....r00rlllmr00000000000djnd66d6djjr0r55ehhh0r","...r0000mogi200000000006ddnjdddddjj00rhhekhm1r","....rrrr..rrrr00rrrorrrdrrrrrrrrrrrrrrrrrrrrr."],"cA":["............rrrr............",".........rrrhkkhrrrr........",".......rr55hkmokhebhr.......","......r999h55baa5hhehkr.....",".....rbae555aaaaa55eehh.....",".....e9ha599a9aaaaaeehhr....","....re5eaa995e59aaachhhh....","....ha5aa9955eaaaaaaeaekr...","....r5haa555555aaaaaekhkr...","....rhk55555rrr555aaekhkr...","....rhk555r8884855a5elhhr...","....hhka55ff8848r5aahmhhrir.","..rrrhkaaarr3855rechhkrrii..",".rfm24rhhrr55555ehhkrr82fi..",".m.m824irrrrrrrrprr2i4882imr","r..8f4f22222222222222f2i28mr","r.8f2424222222222228224288r.","..884f2f222222822428222ffm..","..f8i8f8f842222224882l88m0..",".il88ff8f88f242888884fffm00.",".l.i8ffifff2f8i8f2f8fffl100.","...mifl88f4f8f8f8ff8fir3or..","....fimfiirffffrfrfoiij00n..","...rflmlrnnoddndomjddnddnr..",".......k6djnddddjddddddnr...",".......06666dddd666djnj.....","......r0666666666666r.......","......106r666666666dr.......",".....r06dr666666666dr.......",".....r06jr666666666dr.......",".....r06d666dddd666dj.......","......rdr6666666666dj.......","......njnrjdddddddd0r.......",".......o1r0000000000br......","........rh50r000rrbabrr.....","........re5555l359ehhrr.....","........r5555rrrehhhk0r.....","........r555bhgrkchlk0r.....","........b555kkrrrooh00......",".......r55555hrrrk9b0r......",".......re555a5r.rl000.......","......rh5555ahr..r1r........","......rha5eeahhr............","......rherrrrrkr............","......rorgh55hrr............",".......r000001r.............",".........rrrrr.............."],"cB":["...........rrrrr............",".........rrrahhhrrr.........",".......reaeemkkebehhr.......","......rheh55555aahehkr......",".....rebb99555haa5hhhk......",".....hchaaa955ea9aakhhr.....","....rhchaaaaa5eaaacaheh.....","....hheh9aaaaahaaaa5khkr....","....h5kaaaaaaahcaaaahlhr....","...re5hcaa55r88r55aaelkrr...","..rfe5kaacc84482macchmhrlm..","..r8rhk5aar8f888oacbhhhrimo.","..rf8rkhhcrbrrrrhrahhrr88i.r","...8882rrrrrr55orrrof4f8ff..",".r.8f2f2242484824222482fffr.","..mf28428f222222282i442f8fm.","..r84f28422222242422f2i8fmir",".rimi4f28f4222244f88f4mfif.r",".r8m00m88fi8f82ffff88if8fo..","..r000082ff82m484f82ffffi...","...00oprffff88f8fffff8ilr...","...r00drmfmmif8mfiirilm8....","...r6000dddipdpddgrndi......","....d666666djddddnddd0......","....rd666dd66ddj6666d00.....",".....odddnd666666666dd0r....",".........rdd6666666dd60r....","..........dd6666666dn60r....","..........d66dddd666jj6r....","..........d66666666dr2r.....","..........0ddddddd00pp......","..........r00000000rr.......",".........rebrrrrrrrhr.......",".........r555535c55h........","........rh55555hrbhh........","........r5555aerhhhr........","........e555ehbrhber........","........h555559arbhr........","........hc55555eerkk........",".........c59555eeerr........",".........rebe9bholrr........","..........rhh5mokkqr........","...........rhpk0225r........","...........rlr5hbh1r........","............r100000r........","..............rrrrr.........","............................"]};
-  const CWD = 56, CHT = 64, PADB = 2;
-
-  function frame(rows, flip) {
-    const c = cv(CWD, CHT), g = g2(c);
-    const w = rows[0].length, h = rows.length;
-    const ox = (CWD - w) >> 1, oy = CHT - PADB - h;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const ch = rows[y][x]; if (ch === '.') continue;
-      g.fillStyle = PALC[parseInt(ch, 32)];
-      g.fillRect(ox + x, oy + y, 1, 1);
-    }
-    const o = PX.outline(c, OUT);
-    return flip ? PX.flip(o) : o;
-  }
-  const one = (n) => frame(D[n], false);
-  const both = (n, facesLeft) => facesLeft
-    ? { l: frame(D[n], false), r: frame(D[n], true) }
-    : { r: frame(D[n], false), l: frame(D[n], true) };
-
-  SPR.miniJump = function () {
-    const src = frame(D.jump, true);
-    const out = cv(CWD >> 1, CHT >> 1), og = g2(out);
-    og.imageSmoothingEnabled = false;
-    og.drawImage(src, 0, 0, CWD, CHT, 0, 0, CWD >> 1, CHT >> 1);
-    return out;
+  const K = 0.2; // 원본 1px = 게임 0.2px (키 약 48)
+  const names = ['f0', 'f1', 'wA', 'wB', 'jump', 'back', 'prone', 'cA', 'cB'];
+  const IM = {};
+  SPR.loadPlayer = function () {
+    return Promise.all(names.map((n) => new Promise((res) => {
+      const im = new Image();
+      im.onload = () => res(); im.onerror = () => res();
+      im.src = 'img/p_' + n + '.png?v=28';
+      IM[n] = im;
+    })));
   };
-
+  SPR.PK = K;
+  const f = (n, flip) => ({ img: IM[n], flip: !!flip });
+  SPR.miniJump = function () {
+    const c = PX.canvas(16, 24), g = PX.g(c);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    const im = IM.jump; if (im && im.width) g.drawImage(im, 0, 0, 16, Math.round(16 * im.height / im.width));
+    return c;
+  };
   SPR.buildPlayer = function () {
     const P = (SPR.player = {});
-    P.idle = [one('f0'), one('f1')];
-    // 점프/엎드림은 왼쪽, 걷기는 오른쪽을 보는 원본
-    const side = (n) => ({ l: frame(D[n], false), r: frame(D[n], true) });
-    const sw = (n) => ({ l: frame(D[n], false), r: frame(D[n], true) });
-    const wA = sw('wA'), wB = sw('wB');
-    P.walk = [wA, wB, wA, wB];
-    const j = side('jump');
-    P.jump = [j, j];
-    const pr = side('prone');
-    P.prone = [pr, pr];
-    P.climb = [one('cA'), one('back'), one('cB'), one('back')];
-    SPR.playerAnchor = { x: CWD >> 1, y: CHT - PADB };
+    P.idle = [f('f0'), f('f1')];
+    // 걷기 원본은 오른쪽, 점프/엎드림 원본은 왼쪽을 봄
+    const walk = (n) => ({ r: f(n, false), l: f(n, true) });
+    const left = (n) => ({ l: f(n, false), r: f(n, true) });
+    const a = walk('wA'), b = walk('wB');
+    P.walk = [a, b, a, b];
+    P.jump = [left('jump'), left('jump')];
+    P.prone = [left('prone'), left('prone')];
+    P.climb = [f('cA'), f('back'), f('cB'), f('back')];
+    SPR.playerAnchor = { x: 0, y: 0 };
   };
 })();

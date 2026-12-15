@@ -7,7 +7,8 @@
 (function () {
   const canvas = document.getElementById('view');
   const ctx = canvas.getContext('2d');
-  let VW = 480, VH = 270;
+  let VW = 480, VH = 270, SDEV = 3;
+  const hi = document.getElementById('hi'), hctx = hi.getContext('2d');
 
   /* ---------- 상수 ---------- */
   const SPEED = 1.5;
@@ -52,6 +53,10 @@
     const sdev = Math.max(1, Math.round(Math.min(dw / 480, dh / 270)));
     VW = Math.ceil(dw / sdev);
     VH = Math.ceil(dh / sdev);
+    SDEV = sdev;
+    hi.width = VW * sdev; hi.height = VH * sdev;
+    hi.style.width = (VW * sdev) / dpr + 'px';
+    hi.style.height = (VH * sdev) / dpr + 'px';
     canvas.width = VW;
     canvas.height = VH;
     canvas.style.width = (VW * sdev) / dpr + 'px';
@@ -393,23 +398,24 @@
     }
     for (const f of fx) ctx.drawImage(SPR.sparkle[Math.min(3, Math.floor(f.t / 4))], f.x - 12 - sx, f.y - 12 - sy);
 
-    // 플레이어
+    // 플레이어 (고해상도 오버레이 캔버스)
+    hctx.setTransform(1, 0, 0, 1, 0, 0);
+    hctx.clearRect(0, 0, hi.width, hi.height);
     const fr = playerFrame();
-    const ax = SPR.playerAnchor.x, ay = SPR.playerAnchor.y;
-    const px = Math.round(P.x) - ax - sx, py = Math.round(P.y) - ay - sy;
-    if (!(P.blink > 0 && Math.floor(P.blink / 3) % 2 === 0)) {
-      if (sinking && activePipe) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(0, 0, VW, activePipe.y - sy);
-        ctx.clip();
-        ctx.drawImage(fr, px, py + P.sink);
-        ctx.restore();
-        drawPipe(activePipe, sx, sy);
-      } else {
-        ctx.drawImage(fr, px, py);
-      }
+    if (fr && fr.img && fr.img.width && !(P.blink > 0 && Math.floor(P.blink / 3) % 2 === 0)) {
+      const w = fr.img.width * SPR.PK, h = fr.img.height * SPR.PK;
+      const cx = Math.round((P.x - sx) * SDEV) / SDEV;
+      const by = Math.round((P.y - sy + (sinking && activePipe ? P.sink : 0) + 1) * SDEV) / SDEV;
+      hctx.setTransform(SDEV, 0, 0, SDEV, 0, 0);
+      hctx.imageSmoothingEnabled = true; hctx.imageSmoothingQuality = 'high';
+      hctx.save();
+      if (sinking && activePipe) { hctx.beginPath(); hctx.rect(0, 0, VW, activePipe.y - sy); hctx.clip(); }
+      hctx.translate(cx, by - h);
+      if (fr.flip) { hctx.scale(-1, 1); hctx.drawImage(fr.img, -w / 2, 0, w, h); }
+      else hctx.drawImage(fr.img, -w / 2, 0, w, h);
+      hctx.restore();
     }
+    if (sinking && activePipe) drawPipe(activePipe, sx, sy);
 
     ctx.drawImage(World.front, sx, sy, VW, VH, 0, 0, VW, VH);
 
@@ -509,5 +515,5 @@
     document.fonts.addEventListener('loadingdone', () => PX.clearTextCache());
   }
   const fontReady = document.fonts && document.fonts.load ? document.fonts.load('16px RoundedFixedsys') : Promise.resolve();
-  Promise.race([fontReady.catch(() => {}), new Promise((r) => setTimeout(r, 2500))]).then(start);
+  Promise.all([Promise.race([fontReady.catch(() => {}), new Promise((r) => setTimeout(r, 2500))]), SPR.loadPlayer()]).then(start);
 })();

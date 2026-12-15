@@ -52,3 +52,6 @@ canvas {
   z-index: 30;
 }
 #loading[hidden] { display: none; }
+
+#wrap { position: relative; flex: none; line-height: 0; }
+#hi { position: absolute; left: 0; top: 0; pointer-events: none; image-rendering: auto; }
