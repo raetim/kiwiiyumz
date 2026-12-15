@@ -763,6 +763,52 @@
   }
   SPR.buildFood = function () { SPR.parfait = parfaitImg(); SPR.juice = juiceImg(); SPR.bingsu = bingsuImg(); };
 
+
+  /* 바위너구리 + 거대 키위 공 */
+  function hyraxFrame(step) {
+    const c = cv(22, 14), g = g2(c);
+    const px = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
+    const ell = (cx, cy, rx, ry, x, y) => ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1;
+    for (let y = 0; y < 14; y++) for (let x = 0; x < 22; x++) {
+      if (ell(9, 7, 7.5, 4.6, x, y)) px(x, y, y >= 9 ? '#c9a37a' : '#9a7350');
+      else if (ell(16, 6, 3.6, 3.2, x, y)) px(x, y, x >= 17 && y >= 6 ? '#d8b78e' : '#a67f58');
+    }
+    px(14, 3, '#5a3b20'); px(15, 3, '#5a3b20'); // 귀
+    px(17, 5, '#111'); px(19, 7, '#2a1a0c'); px(20, 7, '#2a1a0c'); // 눈 / 코
+    const lx = step ? [5, 11] : [7, 13];
+    for (const x of lx) { px(x, 11, '#5a3b20'); px(x + 1, 11, '#5a3b20'); px(x, 12, '#3a2512'); px(x + 1, 12, '#3a2512'); }
+    return PX.outline(c, '#2a1a0c');
+  }
+  function bigKiwiFrame(n) {
+    const S = 38, R = 17.5, c = cv(S, S), g = g2(c);
+    const ph = (n / 6) * (Math.PI / 3);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const dx = x + 0.5 - S / 2, dy = y + 0.5 - S / 2, r = Math.sqrt(dx * dx + dy * dy);
+      if (r > R) continue;
+      const th = Math.atan2(dy, dx) - ph;
+      const st = Math.abs(Math.sin(3 * th));
+      let col = '#9ad44a';
+      if (r > 16) col = '#7a5a2a'; else if (r > 14.5) col = '#5fa22a';
+      else if (r < 4.5) col = '#f4f9d8';
+      else if (r < 6.5) col = '#d9f08c';
+      else if (st < 0.14 && r > 5) col = '#d2f39a';
+      else if (r > 12.5) col = '#86c43c';
+      // 씨앗 (30도 간격)
+      if (r > 8 && r < 11) {
+        const a = ((th % (Math.PI / 6)) + Math.PI / 6) % (Math.PI / 6);
+        const dist = Math.min(a, Math.PI / 6 - a) * r;
+        if (dist < 1.2) col = '#1b2a10';
+      }
+      g.fillStyle = col; g.fillRect(x, y, 1, 1);
+    }
+    return PX.outline(c, '#2e1b0c');
+  }
+  SPR.buildHyrax = function () {
+    const mk = (f) => ({ r: f, l: PX.flip(f) });
+    SPR.hyrax = [mk(hyraxFrame(0)), mk(hyraxFrame(1))];
+    SPR.bigKiwi = [0, 1, 2, 3, 4, 5].map(bigKiwiFrame);
+  };
+
   SPR.build = function () {
     SPR.kiwiBase = kiwiBase();
     SPR.kiwiIcon = SPR.kiwiBase;
@@ -774,6 +820,7 @@
 
     SPR.buildBird();
     SPR.buildBlock();
+    SPR.buildHyrax();
     SPR.buildFood();
     SPR.buildPlayer();
     SPR.signImg = SPR.sign();

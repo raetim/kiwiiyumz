@@ -23,7 +23,8 @@
   const STEP = 1000 / 60;
   const KB_T = 52; // 넉백 지속 틱
   const birds = [];
-  const blocks = [], pops = [], foods = [], ghosts = [], streaks = [], puffs = [];
+  const blocks = [], pops = [], foods = [], ghosts = [], streaks = [], puffs = [], hyraxes = [];
+  let hyraxTimer = 900;
   let foodTimer = 600, foodMap = '';
   const BIG = 2, FOOD = { parfait: { cost: 30, ticks: 720 }, bingsu: { cost: 50, ticks: 720 }, juice: { cost: 10, ticks: 600 } };
   let blockTimer = 420, blockMap = '';
@@ -52,7 +53,7 @@
   const fx = []; // 스파클
   let hintPipe = null;
 
-  window.__game = { setKiwi(n) { kiwiCount = n; }, P, cam, foods, spawnFood, birds, spawnBird, blocks, spawnBlock, get mode() { return mode; }, get kiwi() { return kiwiCount; }, keys };
+  window.__game = { hyraxes, spawnHyrax, setKiwi(n) { kiwiCount = n; }, P, cam, foods, spawnFood, birds, spawnBird, blocks, spawnBlock, get mode() { return mode; }, get kiwi() { return kiwiCount; }, keys };
 
   /* ---------- 리사이즈 : 정수 배율(기기 픽셀 기준)로 꽉 채움 ---------- */
   function resize() {
@@ -217,6 +218,79 @@
     }
   }
 
+
+
+  /* ---------- 바위너구리 + 거대 키위 (메인 맵) ---------- */
+  function spawnHyrax() {
+    const cands = [];
+    for (const s of supports) {
+      if (s.pipe || s.x2 - s.x1 < 150) continue;
+      if (s.y < cam.y - 20 || s.y > cam.y + VH + 40) continue;
+      if (s.x2 < cam.x - 100 || s.x1 > cam.x + VW + 100) continue;
+      cands.push(s);
+    }
+    if (!cands.length) return;
+    const s = cands[Math.floor(Math.random() * cands.length)];
+    const lo = Math.max(s.x1 + 30, cam.x - 60), hi2 = Math.min(s.x2 - 30, cam.x + VW + 60);
+    if (hi2 - lo < 40) return;
+    const x = lo + Math.random() * (hi2 - lo);
+    if (Math.abs(x - P.x) < 120 && Math.abs(s.y - P.y) < 80) return;
+    hyraxes.push({ x, y: s.y, x1: s.x1 + 22, x2: s.x2 - 22, ex1: s.x1 + 8, ex2: s.x2 - 8, dir: Math.random() < 0.5 ? -1 : 1, st: 'roll', t: 0, born: tick, rot: 0, vx: 0, vy: 0 });
+    fx.push({ x, y: s.y - 20, t: 0 });
+  }
+  function burstKiwi(h) {
+    for (let n = 0; n < 10; n++) { kiwiCount++; pops.push({ x: h.x, y: h.y - 18, vx: (Math.random() - 0.5) * 4, vy: -3 - Math.random() * 3, t: 0 }); }
+    for (let n = 0; n < 3; n++) fx.push({ x: h.x + (n - 1) * 12, y: h.y - 18 - n * 4, t: 0 });
+    Snd.kiwi(); Snd.stomp();
+  }
+  function updateHyrax() {
+    if (World.id !== 'main') { hyraxes.length = 0; return; }
+    if (--hyraxTimer <= 0) {
+      hyraxTimer = 1500 + Math.floor(Math.random() * 1500);
+      if (!hyraxes.length) spawnHyrax();
+    }
+    const powered = P.big > 0 || P.fast > 0;
+    const SC = P.big > 0 ? BIG : 1;
+    for (let i = hyraxes.length - 1; i >= 0; i--) {
+      const h = hyraxes[i];
+      h.t++;
+      if (h.st === 'dead') { if (h.t > 40) hyraxes.splice(i, 1); continue; }
+      if (h.st === 'fly') { h.x += h.vx; h.y += h.vy; h.vy += 0.28; if (h.t > 110 || h.y > World.H + 60) hyraxes.splice(i, 1); continue; }
+      const sp = h.st === 'roll' ? 0.9 : 3.4;
+      h.x += h.dir * sp;
+      const a = h.st === 'roll' ? h.x1 : h.ex1, bnd = h.st === 'roll' ? h.x2 : h.ex2;
+      if (h.x < a) { h.x = a; h.dir = 1; } else if (h.x > bnd) { h.x = bnd; h.dir = -1; }
+      if (h.st === 'roll') h.rot += h.dir * 0.22;
+      for (const pp of World.pipes) {
+        if (Math.abs(pp.y - pp.h - h.y) < 1 || Math.abs(pp.y - h.y) > 1) continue;
+        if (h.x + 18 > pp.x && h.x - 18 < pp.x + pp.w) h.dir = h.x < pp.x + pp.w / 2 ? -1 : 1;
+      }
+      if (Math.abs(h.x - P.x) > VW * 1.6 || tick - h.born > (h.st === 'roll' ? 5400 : 1500)) { hyraxes.splice(i, 1); continue; }
+      if ((P.blink > 0 && !powered) || (P.climb && !powered) || h.t < 20) continue;
+      const top = P.y - boxH() * SC;
+      const roll = h.st === 'roll';
+      const reach = (roll ? 17 : 8) + HW * SC;
+      if (Math.abs(h.x - P.x) < reach && P.y > h.y - (roll ? 36 : 12) && top < h.y) {
+        const away = P.x >= h.x ? 1 : -1;
+        const stomp = P.vy > 0.3 && P.y < h.y - (roll ? 22 : 7);
+        if (powered) {
+          if (roll) burstKiwi(h);
+          h.st = 'fly'; h.t = 0; h.vx = away * -1 * (6 + Math.random() * 2); h.vx = (h.x >= P.x ? 1 : -1) * (6 + Math.random() * 2); h.vy = -6.5;
+          Snd.stomp();
+        } else if (roll) {
+          burstKiwi(h);
+          h.st = 'panic'; h.t = 0; h.dir = away * -1 || 1; h.born = tick;
+          if (stomp) { P.vy = keys.jump ? -5 : -3.6; P.grounded = false; P.coyote = 0; }
+          else { P.kb = KB_T; P.kbvx = away * 5.6; P.vy = -3.6; P.grounded = false; P.climb = null; P.blink = 100; P.face = -away; Snd.hurt(); }
+        } else if (stomp) {
+          h.st = 'dead'; h.t = 0; P.vy = keys.jump ? -5 : -3.6; P.grounded = false; P.coyote = 0;
+          fx.push({ x: h.x, y: h.y - 6, t: 0 }); Snd.stomp();
+        } else {
+          P.kb = KB_T; P.kbvx = away * 5.6; P.vy = -3.6; P.grounded = false; P.climb = null; P.blink = 100; P.face = -away; Snd.hurt();
+        }
+      }
+    }
+  }
 
   /* ---------- ? 블록 (어느 맵에서든 랜덤 등장) ---------- */
   function spawnBlock() {
@@ -551,7 +625,7 @@
   function update() {
     tick++;
     if (window.Tracks && Tracks.isOpen()) { /* 작품 창이 열린 동안 정지 */ }
-    else if (mode === 'play') { updatePlayer(); updateBirds(); updateBlocks(); updateFood(); }
+    else if (mode === 'play') { updatePlayer(); updateBirds(); updateHyrax(); updateBlocks(); updateFood(); }
     else if (mode === 'enter') updateEnter();
     else if (mode === 'wipeIn' || mode === 'wipeOut') updateWipe();
     else if (mode === 'leave') updateLeave();
@@ -561,7 +635,7 @@
     selItem = null;
     if (mode === 'play' && World.items && P.grounded && !(window.Tracks && Tracks.isOpen())) {
       for (const it of World.items) if (Math.abs(P.x - it.x) <= 40 && Math.abs(P.y - it.y) <= 1) selItem = it;
-      if (selItem && (latch.up || latch.enter)) { if (selItem.kind) { if (selItem.href) { if (/^mailto:/i.test(selItem.href)) location.href = selItem.href; else window.open(selItem.href, '_blank', 'noopener'); } } else Tracks.open(selItem.index); clearKeys(); }
+      if (selItem && (latch.up || latch.enter)) { if (selItem.kind) { if (selItem.href) { if (/^mailto:/i.test(selItem.href)) location.href = selItem.href; else { const w = window.open(selItem.href, '_blank'); if (w) { try { w.opener = null; } catch (e) {} } else location.href = selItem.href; } } } else Tracks.open(selItem.index); clearKeys(); }
     }
     latch.up = false; latch.enter = false;
     updateCamera(false);
@@ -650,6 +724,27 @@
       const side = b.dir > 0 ? 'r' : 'l';
       const img = b.st === 'dead' ? SPR.birdDead[side] : SPR.bird[Math.floor(b.t / 10) % 2][side];
       ctx.drawImage(img, Math.round(b.x - img.width / 2 - sx), Math.round(b.y - img.height - sy + 1));
+    }
+    for (const h of hyraxes) {
+      if (h.x < sx - 60 || h.x > sx + VW + 60 || h.y < sy - 60 || h.y > sy + VH + 60) continue;
+      const side = h.dir > 0 ? 'r' : 'l';
+      if (h.st === 'roll') {
+        const ball = SPR.bigKiwi[((Math.floor(h.rot * 6 / 1) % 6) + 6) % 6];
+        ctx.drawImage(ball, Math.round(h.x - ball.width / 2 - sx), Math.round(h.y - ball.height + 1 - sy));
+        const im = SPR.hyrax[Math.floor(h.t / 6) % 2][side];
+        ctx.drawImage(im, Math.round(h.x - im.width / 2 - sx), Math.round(h.y - ball.height - im.height + 6 - sy));
+      } else if (h.st === 'fly') {
+        const im = SPR.hyrax[0].r, q = Math.floor(h.t / 3) % 4;
+        ctx.save(); ctx.translate(Math.round(h.x - sx), Math.round(h.y - 7 - sy)); ctx.rotate((q * Math.PI) / 2);
+        ctx.drawImage(im, -Math.floor(im.width / 2), -Math.floor(im.height / 2)); ctx.restore();
+      } else if (h.st === 'dead') {
+        const im = SPR.hyrax[0][side];
+        ctx.drawImage(im, 0, 0, im.width, im.height, Math.round(h.x - im.width / 2 - 3 - sx), Math.round(h.y - 6 - sy), im.width + 6, 6);
+      } else {
+        const im = SPR.hyrax[Math.floor(h.t / 3) % 2][side];
+        ctx.drawImage(im, Math.round(h.x - im.width / 2 - sx), Math.round(h.y - im.height + 1 - sy));
+        if (Math.floor(h.t / 8) % 2 === 0) PX.drawText(ctx, '!', Math.round(h.x - sx), Math.round(h.y - im.height - 16 - sy), { align: 'center', color: '#f42b83', outline: '#fff', size: 12, thr: 100 });
+      }
     }
     for (const b of blocks) {
       const img = b.st === 'hit' ? SPR.qblockHit : SPR.qblockF[[0, 1, 1, 0, 2][Math.floor(tick / 7) % 5]];
