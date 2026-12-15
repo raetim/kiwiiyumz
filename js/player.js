@@ -105,55 +105,61 @@
     return c;
   }
 
-  // ---------- 옆모습 : 정면과 같은 폭/질감, 얼굴만 오른쪽으로 돌리고 챙을 앞으로 ----------
-  const SIDE = (() => {
-    const pad = 4;
-    const rows = ROWS.map((r) => r.split('').concat(Array(pad).fill('.')));
-    for (let y = 9; y <= HEAD_END; y++) {                      // 얼굴(이마/선글라스/마스크)을 오른쪽으로 3칸
-      const blk = rows[y].slice(3, 12);
-      for (let x = 3; x < 6; x++) rows[y][x] = (rows[y][2] !== '.' ? rows[y][2] : 'h');
-      for (let i = 0; i < blk.length; i++) rows[y][6 + i] = blk[i];
+  // ---------- 옆모습 (오른쪽을 봄) : 직접 그린 측면 도트 ----------
+  // 머리 : 앞/옆/뒤가 같은 크기(폭 18, 높이 17)가 되도록 정면 비율을 따름
+  function drawHead(R) {
+    // 뒤통수 곱슬머리
+    R(1, 8, 10, 9, 'h');
+    R(0, 10, 2, 5, 'h'); R(2, 16, 3, 1, 'h'); R(6, 16, 3, 1, 'h');
+    R(2, 9, 3, 1, 'H'); R(1, 12, 2, 1, 'H'); R(4, 14, 3, 1, 'H'); R(7, 11, 2, 1, 'H'); R(5, 16, 1, 1, 'H');
+    R(3, 13, 1, 2, 'k'); R(8, 14, 1, 2, 'k'); R(6, 10, 1, 2, 'k');
+    // 얼굴 옆 : 이마, 선글라스, 마스크
+    R(11, 9, 5, 7, 's');
+    R(10, 9, 6, 1, 'h');                                   // 앞머리
+    R(9, 10, 8, 3, 'g'); R(10, 10, 4, 1, 'G');             // 선글라스
+    R(4, 10, 5, 1, 'g');                                   // 다리
+    R(17, 12, 1, 1, 's');                                  // 코
+    R(9, 13, 8, 4, 'm'); R(10, 14, 5, 1, 'P'); R(9, 16, 6, 1, 'P'); // 마스크
+    // 모자
+    R(6, 0, 7, 1, 'c'); R(4, 1, 11, 1, 'c'); R(3, 2, 13, 5, 'c');
+    R(6, 1, 5, 1, 'p'); R(5, 2, 3, 1, 'p');
+    R(3, 6, 13, 1, 'P'); R(1, 7, 4, 2, 'k');               // 뒤쪽 챙
+    R(11, 7, 10, 2, 'k'); R(12, 8, 8, 1, 'P');             // 앞으로 나온 챙
+  }
+
+  function drawTorso(R, a) {
+    R(3, 17, 12, 14, 'n'); R(1, 17, 4, 5, 'N'); R(4, 17, 9, 1, 'B'); R(14, 18, 1, 13, 'N');
+    // 소매 (주머니에 손) : 흰 줄 3개
+    R(5 + a, 18, 7, 12, 'n'); R(5 + a, 18, 1, 12, 'N'); R(11 + a, 18, 1, 12, 'N');
+    R(6 + a, 19, 1, 10, 'w'); R(8 + a, 19, 1, 10, 'w'); R(10 + a, 19, 1, 10, 'w');
+    R(5 + a, 29, 7, 2, 'N');
+    R(3, 31, 13, 1, 'w'); R(3, 32, 13, 1, 'x');            // 밑단 띠
+  }
+
+  function drawLeg(R, x, w, dx, lift, dark) {
+    for (let y = 33; y <= 44; y++) {
+      const sh = Math.round(dx * (y - 33) / 14);
+      R(x + sh, y, w, 1, dark ? 'P' : 'p');
+      R(x + sh, y, 1, 1, dark ? 'c' : 'q');
+      if (y >= 42) { R(x + sh - 1, y, 1, 1, dark ? 'P' : 'p'); R(x + sh + w, y, 1, 1, dark ? 'P' : 'p'); }
+      if (y === 40) R(x + sh + 2, y, w - 4, 1, 'P');
     }
-    for (let y = 3; y <= 8; y++) {                             // 모자도 앞쪽으로 약간
-      const blk = rows[y].slice(3, 14);
-      for (let i = 0; i < blk.length; i++) rows[y][5 + i] = blk[i];
-    }
-    for (let x = 14; x < W + pad; x++) { rows[7][x] = 'k'; rows[8][x] = x > 15 ? 'P' : rows[8][x]; }  // 챙
-    for (let y = 45; y < H; y++) {                             // 신발 앞코
-      let lc = rows[y].length - 1; while (lc > 0 && rows[y][lc] === '.') lc--;
-      for (let x = lc + 1; x <= lc + 3 && x < rows[y].length; x++) rows[y][x] = y === H - 1 ? 'o' : 'k';
-    }
-    return rows.map((r) => r.join(''));
-  })();
-  const SW = SIDE[0].length, SOX = (CWD - SW) >> 1;
+    const sx = dx, sy = lift;
+    R(x + sx - 2, 45 + sy, w + 5, 3, 'k');
+    R(x + sx - 1, 45 + sy, 4, 1, 'q');
+    R(x + sx - 2, 47 + sy, w + 5, 1, 'o');
+  }
+
   function buildSide(o) {
     const [c, g] = newC();
     const B = o.bob || 0;
-    const put = (src, x0, x1, y0, y1, dx, dy, shear, lift, ox) => {
-      for (let y = y0; y <= y1; y++) {
-        const t = shear ? (y - LEG_A) / (H - 1 - LEG_A) : 0;
-        const sx = Math.round(shear * t);
-        const ly = (lift && y >= 45) ? lift : 0;
-        for (let x = x0; x <= x1; x++) {
-          const ch = src[y][x]; if (!ch || ch === '.') continue;
-          g.fillStyle = PAL[ch]; g.fillRect(x + dx + sx + ox, y + dy + ly + PADY, 1, 1);
-        }
-      }
-    };
-    // 머리 + 몸통 + 엉덩이 (위쪽은 한 덩어리)
-    put(SIDE, 0, SW - 1, 0, LEG_A + 1, 0, B, 0, 0, SOX);
-    // 다리 : 엉덩이에서 발끝으로 갈수록 휘어지는 두 다리 (뒷다리 -> 앞다리)
-    put(ROWS, 2, 8, LEG_A + 2, H - 1, 0, 0, o.bx, o.by, SOX);
-    const toe = (x0) => {
-      for (let y = 45; y < H; y++) {
-        for (let k = 0; k < 3; k++) {
-          g.fillStyle = PAL[y === H - 1 ? 'o' : 'k'];
-          g.fillRect(x0 + k + SOX + o.fx, y + (o.fy || 0) + PADY, 1, 1);
-        }
-      }
-    };
-    put(ROWS, 9, 15, LEG_A + 2, H - 1, 0, 0, o.fx, o.fy, SOX);
-    toe(16);
+    const mk = (oy) => (x, y, w, h, col) => { g.fillStyle = PAL[col]; g.fillRect(x + OX, y + PADY + oy, w, h); };
+    const R0 = mk(0), RB = mk(B);
+    R0(3, 33, 12, 3, 'p');
+    drawLeg(R0, 3, 8, o.bx, o.by, true);
+    drawLeg(R0, 7, 8, o.fx, o.fy, false);
+    drawTorso(RB, o.arm || 0);
+    drawHead(RB);
     return ol(c);
   }
 
@@ -194,18 +200,29 @@
 
   // ---------- 엎드리기 (옆모습, 오른쪽을 봄) ----------
   function buildProne() {
-    // 몸통/바지/신발은 정면 도트를 눕혀서, 머리는 옆모습 머리를 들어 올린 모습
+    // 엎드린 모습(옆에서 본 모습) : 몸은 수평, 머리는 바닥에 가깝게 앞을 봄
     const [c, g] = newC();
-    const bodyLen = H - 17, ox = 3, base = PADY + H;      // base = 바닥 y
-    for (let y = 17; y < H; y++) for (let x = 0; x < W; x++) {
-      const ch = ROWS[y][x]; if (ch === '.') continue;
-      g.fillStyle = PAL[ch]; g.fillRect(ox + (H - 1 - y), base - W + x, 1, 1);
-    }
-    const hx = ox + bodyLen - 6;
-    for (let y = 0; y <= HEAD_END; y++) for (let x = 0; x < SW; x++) {
-      const ch = SIDE[y][x]; if (!ch || ch === '.') continue;
-      g.fillStyle = PAL[ch]; g.fillRect(hx + x, base - 1 - HEAD_END + y - 1, 1, 1);
-    }
+    const ox = 3, G = PADY + H - 12;               // G : 몸 윗면
+    const R = (x, y, w, h, col) => { g.fillStyle = PAL[col]; g.fillRect(x + ox, y + G, w, h); };
+    // 신발 (밑창이 위를 향함)
+    R(0, 1, 7, 10, 'k'); R(0, 1, 1, 10, 'o'); R(1, 2, 4, 1, 'q');
+    // 바지
+    R(7, 0, 15, 12, 'p'); R(7, 0, 15, 1, 'q'); R(7, 6, 15, 1, 'P'); R(14, 7, 1, 5, 'P'); R(10, 2, 1, 4, 'P');
+    // 밑단 띠
+    R(22, 0, 2, 12, 'w'); R(23, 0, 1, 12, 'x');
+    // 후드 몸통 + 소매 (줄 3개가 몸 방향으로)
+    R(24, 0, 12, 12, 'n'); R(24, 0, 12, 1, 'B'); R(24, 11, 12, 1, 'N');
+    R(26, 2, 9, 1, 'w'); R(26, 4, 9, 1, 'w'); R(26, 6, 9, 1, 'w');
+    R(26, 7, 9, 4, 'N'); R(26, 8, 8, 3, 'n');
+    // 머리 : 몸과 일직선으로 앞을 봄 (목이 꺾이지 않게 낮게)
+    const H0 = 36;
+    const Rh = (x, y, w, h, col) => { g.fillStyle = PAL[col]; g.fillRect(x + H0 + ox - 4, y + G - 1, w, h); };
+    Rh(1, 6, 10, 9, 'h'); Rh(0, 8, 2, 5, 'h'); Rh(2, 9, 3, 1, 'H'); Rh(4, 12, 3, 1, 'H');
+    Rh(11, 6, 5, 7, 's'); Rh(10, 6, 6, 1, 'h');
+    Rh(9, 7, 8, 3, 'g'); Rh(10, 7, 4, 1, 'G'); Rh(17, 9, 1, 1, 's');
+    Rh(9, 10, 8, 3, 'm'); Rh(10, 11, 5, 1, 'P');
+    Rh(3, 0, 13, 6, 'c'); Rh(5, 0, 8, 1, 'p'); Rh(3, 5, 13, 1, 'P'); Rh(1, 4, 3, 2, 'k');
+    Rh(11, 5, 9, 2, 'k');
     return ol(c);
   }
 
