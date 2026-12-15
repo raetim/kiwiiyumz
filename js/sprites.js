@@ -464,6 +464,9 @@
     A: ['.X.', 'X.X', 'XXX', 'X.X', 'X.X'], P: ['XX.', 'X.X', 'XX.', 'X..', 'X..'],
     C: ['XXX', 'X..', 'X..', 'X..', 'XXX'], '?': ['XX.', '..X', '.X.', '...', '.X.'],
     M: ['X.X', 'XXX', 'XXX', 'X.X', 'X.X'], T: ['XXX', '.X.', '.X.', '.X.', '.X.'],
+    B: ['XX.', 'X.X', 'XX.', 'X.X', 'XX.'], O: ['XXX', 'X.X', 'X.X', 'X.X', 'XXX'], U: ['X.X', 'X.X', 'X.X', 'X.X', 'XXX'],
+    R: ['XX.', 'X.X', 'XX.', 'X.X', 'X.X'], F: ['XXX', 'X..', 'XX.', 'X..', 'X..'], L: ['X..', 'X..', 'X..', 'X..', 'XXX'],
+    I: ['XXX', '.X.', '.X.', '.X.', 'XXX'], N: ['XXX', 'X.X', 'X.X', 'X.X', 'X.X'],
   };
   SPR.minimap = function (m, maxW, maxH) {
     const sc = Math.min(maxW / m.W, maxH / m.H);
@@ -481,11 +484,25 @@
     m.pipes.forEach((p) => {
       R(p.x, p.y - p.h, p.w, p.h, p.color || '#f42b83');
       R(p.x - 3, p.y - p.h, p.w + 6, 10, '#ffffff');
-      const gl = GLY[(p.label || '').charAt(0)];
-      if (gl && p.id !== 'exit') {
+      if (p.id !== 'exit') {
+        const word = String(p.label || '').toUpperCase();
+        const tw = word.length * 4 - 1;
+        let px = X(p.x + p.w / 2) - Math.floor(tw / 2);
+        px = Math.max(2, Math.min(w + 2 - tw, px));
+        const py = Math.max(1, Y(p.y - p.h) - 8);
+        for (let k = 0; k < word.length; k++) {
+          const gl = GLY[word[k]];
+          if (!gl) continue;
+          for (let r = 0; r < 5; r++) for (let q = 0; q < 3; q++) if (gl[r][q] === 'X') {
+            g.fillStyle = '#08041a'; g.fillRect(px + k * 4 + q - 1, py + r, 3, 1); g.fillRect(px + k * 4 + q, py + r - 1, 1, 3);
+          }
+        }
         g.fillStyle = '#ffffff';
-        const px = X(p.x + p.w / 2) - 1, py = Math.max(0, Y(p.y - p.h) - 8);
-        for (let r = 0; r < 5; r++) for (let q = 0; q < 3; q++) if (gl[r][q] === 'X') g.fillRect(px + q, py + r, 1, 1);
+        for (let k = 0; k < word.length; k++) {
+          const gl = GLY[word[k]];
+          if (!gl) continue;
+          for (let r = 0; r < 5; r++) for (let q = 0; q < 3; q++) if (gl[r][q] === 'X') g.fillRect(px + k * 4 + q, py + r, 1, 1);
+        }
       }
     });
     c.sc = sc;
