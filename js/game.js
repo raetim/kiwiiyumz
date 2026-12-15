@@ -974,6 +974,7 @@
   const miniCache = {};
   const miniTrack = (m) => { if (!miniCache[m.id]) miniCache[m.id] = SPR.minimap(m, 132, 82); return miniCache[m.id]; };
   function drawMinimap() {
+    if (World.id === "about") return;
     const mp = miniTrack(World);
     const x0 = VW - mp.width - 6, y0 = VH - mp.height - 6;
     ctx.drawImage(mp, x0, y0);

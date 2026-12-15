@@ -129,27 +129,48 @@
 
   /* =======================================================
      ABOUT : 검은 배경 / 왼쪽 2층 발판 + 사다리 / 오른쪽 PLAYER PROFILE 창
-     - 소개 문구는 아래 ABOUT_TEXT 를 고치면 됩니다 (줄바꿈은 배열로)
+     - 소개 문구는 아래 ABOUT_HEAD / ABOUT_PARAS 를 고치면 됩니다 (자동 줄바꿈)
      ======================================================= */
-  const ABOUT_TEXT = ['언니 여기다가', '언니 소개 뭐라고', '적을까요?'];
+  const ABOUT_HEAD = ['Fresh Sounds.', 'Endless Flavors.'];
+  const ABOUT_PARAS = [
+    '다채로운 음악적 취향과 끊임없는 호기심을 원동력으로, K-POP을 중심으로 장르의 경계를 넘나드는 음악 프로듀서.',
+    '대중적인 감각에 독창적인 아이디어를 더하며, 서로 다른 사운드를 나만의 방식으로 재해석합니다.',
+    '음악과 비주얼, 콘셉트를 유기적으로 연결해 아티스트의 고유한 색깔을 살리고, 기억에 남을 만큼 신선한 음악을 만들어갑니다.',
+  ];
+  // 12px 글자 폭 추정(한글 12 / 영문·기호 6)으로 띄어쓰기 단위 줄바꿈
+  const cw = (ch) => (ch.charCodeAt(0) >= 0x1100 ? 12 : 6);
+  const tw = (s) => Array.from(s).reduce((n, ch) => n + cw(ch), 0);
+  function wrapText(s, maxW) {
+    const out = []; let line = '';
+    for (const word of s.split(' ')) {
+      const t = line ? line + ' ' + word : word;
+      if (line && tw(t) > maxW) { out.push(line); line = word; } else line = t;
+    }
+    if (line) out.push(line);
+    return out;
+  }
   function defineAbout() {
     const kiwis = [];
     const K = kiwiTools(kiwis);
     const F1 = 15, F2 = 7;
     const platforms = { G: plat(0, F1, 30), U: plat(0, F2, 11) };
     K.line(110, 200, F1 * T - 24, 3);
-    K.line(260, 440, F1 * T - 24, 4);
     K.line(30, 150, F2 * T - 24, 4);
-    const panel = { x: 236, y: 36, w: 240, h: 168 };
+    const panel = { x: 190, y: 18, w: 286, h: 222 };
     const tx = panel.x, ty = panel.y;
     const L = (text, x, y, color, opt) => Object.assign({ text, x: tx + x, y: ty + y, size: 16, color, align: 'left' }, opt || {});
     const labels = [
       L('PLAYER PROFILE', panel.w / 2, 4, '#24dfd9', { align: 'center' }),
-      L('NAME', 12, 28, '#24dfd9'),
-      L('kiwiiyum', 72, 28, '#ffffff'),
-      L('ABOUT', 92, 56, '#24dfd9'),
+      L('NAME', 68, 28, '#24dfd9'),
+      L('kiwiiyum', 116, 28, '#ffffff'),
+      L(ABOUT_HEAD[0], 68, 46, '#8ff7f3'),
+      L(ABOUT_HEAD[1], 68, 62, '#8ff7f3'),
     ];
-    ABOUT_TEXT.forEach((t, i) => labels.push(L(t, 92, 80 + i * 15, '#e8fffe', { size: 12, thr: 100 })));
+    let by = 86;
+    ABOUT_PARAS.forEach((p) => {
+      wrapText(p, panel.w - 24).forEach((ln) => { labels.push(L(ln, 12, by, '#e8fffe', { size: 12, thr: 100 })); by += 13; });
+      by += 5;
+    });
     maps.about = {
       id: 'about', theme: 'black', accent: PINK, W: 30 * T, H: 18 * T,
       platforms,
@@ -158,7 +179,7 @@
       spawn: { x: 2 * T + 24, y: F1 * T },
       sign: null, kiwis, labels, decor: false,
       panel,
-      profile: { img: 'f0', x: tx + 12 + 32, y: ty + 76 + 40, h: 64 }, // 사진 틀 가운데
+      profile: { img: 'f0', x: tx + 12 + 24, y: ty + 28 + 24, h: 40 }, // 사진 틀 가운데
     };
   }
 
