@@ -149,7 +149,7 @@
       L('kiwiiyum', 72, 28, '#ffffff'),
       L('ABOUT', 92, 56, '#24dfd9'),
     ];
-    ABOUT_TEXT.forEach((t, i) => labels.push(L(t, 92, 80 + i * 18, '#e8fffe')));
+    ABOUT_TEXT.forEach((t, i) => labels.push(L(t, 92, 80 + i * 15, '#e8fffe', { size: 12, thr: 100 })));
     maps.about = {
       id: 'about', theme: 'black', accent: PINK, W: 30 * T, H: 18 * T,
       platforms,
@@ -220,9 +220,9 @@
     const labels = [
       L('SIGNAL CONNECTED', panel.w / 2, 5, '#5cff9a', { align: 'center', blink: true }),
       L('INSTAGRAM', 100, 26, '#24dfd9'),
-      L(CONTACT.instagram.text, 100, 44, '#e8fffe'),
+      L(CONTACT.instagram.text, 100, 44, '#e8fffe', { size: 12, thr: 100 }),
       L('E-MAIL', 100, 62, '#24dfd9'),
-      L(CONTACT.email.text, 100, 80, '#e8fffe'),
+      L(CONTACT.email.text, 100, 80, '#e8fffe', { size: 12, thr: 100 }),
     ];
     maps.contact = {
       id: 'contact', theme: 'space', accent: PINK, W: 30 * T, H: 18 * T,

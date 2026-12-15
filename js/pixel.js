@@ -133,7 +133,7 @@
     const color = opt.color || '#ffffff';
     const out = opt.outline === undefined ? '#1b0a30' : opt.outline;
     const shadow = opt.shadow || null;
-    const key = [str, size, color, out, shadow, opt.smooth ? 's' : ''].join('|');
+    const key = [str, size, color, out, shadow, opt.smooth ? 's' : '', opt.thr || ''].join('|');
     if (tcache[key]) return tcache[key];
 
     const font = size + 'px RoundedFixedsys, DungGeunMo, monospace';
@@ -156,7 +156,7 @@
     tg.fillText(str, pad, pad);
     const d = tg.getImageData(0, 0, w, h).data;
     const m = new Uint8Array(w * h);
-    for (let i = 0; i < w * h; i++) m[i] = d[i * 4 + 3] >= 120 ? 1 : 0;
+    for (let i = 0; i < w * h; i++) m[i] = d[i * 4 + 3] >= (opt.thr || 120) ? 1 : 0;
     const at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : m[y * w + x]);
 
     const c = PX.canvas(w, h);

@@ -475,7 +475,7 @@
     ctx.drawImage(World.front, sx, sy, VW, VH, 0, 0, VW, VH);
 
     // 맵 글자 (섹션 맵)
-    (World.labels || []).forEach((l) => { if (l.blink && Math.floor(tick / 40) % 2) return; PX.drawText(ctx, l.text, Math.round(l.x - sx), Math.round(l.y - sy), { align: l.align || 'center', color: l.color, outline: l.outline, size: l.size, smooth: l.smooth }); });
+    (World.labels || []).forEach((l) => { if (l.blink && Math.floor(tick / 40) % 2) return; PX.drawText(ctx, l.text, Math.round(l.x - sx), Math.round(l.y - sy), { align: l.align || 'center', color: l.color, outline: l.outline, size: l.size, thr: l.thr }); });
 
     // 파이프 라벨
     World.pipes.forEach((pp) => {
