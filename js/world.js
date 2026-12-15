@@ -199,8 +199,8 @@
        이메일은 url 을 'mailto:주소' 로 쓰면 메일 앱이 열립니다
      ======================================================= */
   const CONTACT = {
-    instagram: { text: '@instagram_id', url: '' },
-    email: { text: 'email@address.com', url: '' },
+    instagram: { text: '@goldkiwiiclub.zip', url: 'https://instagram.com/goldkiwiiclub.zip' },
+    email: { text: 'kiwiiyumyum@gmail.com', url: 'mailto:kiwiiyumyum@gmail.com' },
   };
   function defineContact() {
     const kiwis = [];
