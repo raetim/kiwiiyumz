@@ -409,7 +409,7 @@
       hctx.setTransform(SDEV, 0, 0, SDEV, 0, 0);
       hctx.imageSmoothingEnabled = true; hctx.imageSmoothingQuality = 'high';
       hctx.save();
-      if (sinking && activePipe) { hctx.beginPath(); hctx.rect(0, 0, VW, activePipe.y - sy); hctx.clip(); }
+      if (sinking && activePipe) { hctx.beginPath(); hctx.rect(0, 0, VW, activePipe.y - activePipe.h + 1 - sy); hctx.clip(); }
       hctx.translate(cx, by - h);
       if (fr.flip) { hctx.scale(-1, 1); hctx.drawImage(fr.img, -w / 2, 0, w, h); }
       else hctx.drawImage(fr.img, -w / 2, 0, w, h);

@@ -18,7 +18,8 @@
     col = col || PINK;
     const key = wt + col;
     if (platCache[key]) return platCache[key];
-    const w = wt * 16, h = 16;
+    const E = 8; // 세로 두께 추가
+    const w = wt * 16, h = 16 + E;
     const c = cv(w, h), g = g2(c);
     const OUT = PX.lo(col, 0.72), H2 = PX.hi(col, 0.72), H1 = PX.hi(col, 0.38), B = col, M = PX.lo(col, 0.16), L = PX.lo(col, 0.38);
     const WEB = PX.lo(col, 0.26), BR = PX.hi(col, 0.28), BRS = PX.lo(col, 0.5);
@@ -28,22 +29,22 @@
     f(0, 2, w, 1, H1);
     f(0, 3, w, 1, B);
     f(0, 4, w, 1, M);
-    f(0, 5, w, 6, WEB);
-    f(0, 11, w, 1, H1);
-    f(0, 12, w, 1, B);
-    f(0, 13, w, 1, M);
-    f(0, 14, w, 1, L);
-    f(0, 15, w, 1, OUT);
+    f(0, 5, w, 6 + E, WEB);
+    f(0, 11 + E, w, 1, H1);
+    f(0, 12 + E, w, 1, B);
+    f(0, 13 + E, w, 1, M);
+    f(0, 14 + E, w, 1, L);
+    f(0, 15 + E, w, 1, OUT);
     for (let t = 0; t < wt; t++) {
       const x0 = t * 16;
       // 기둥
-      f(x0, 5, 2, 6, B);
-      f(x0, 5, 1, 6, H1);
+      f(x0, 5, 2, 6 + E, B);
+      f(x0, 5, 1, 6 + E, H1);
       // X 브레이스
       for (let i = 0; i < 12; i++) {
         const x = x0 + 2 + i;
-        const y1 = 5 + Math.floor((i * 5) / 11);
-        const y2 = 10 - Math.floor((i * 5) / 11);
+        const y1 = 5 + Math.floor((i * (5 + E)) / 11);
+        const y2 = 10 + E - Math.floor((i * (5 + E)) / 11);
         f(x, y1, 1, 1, BR);
         f(x, y2, 1, 1, BR);
       }
@@ -52,18 +53,18 @@
       f(x0 + 5, 2, 1, 1, H2);
       f(x0 + 12, 2, 2, 2, L);
       f(x0 + 12, 2, 1, 1, H2);
-      f(x0 + 5, 12, 2, 2, L);
-      f(x0 + 5, 12, 1, 1, H1);
-      f(x0 + 12, 12, 2, 2, L);
-      f(x0 + 12, 12, 1, 1, H1);
+      f(x0 + 5, 12 + E, 2, 2, L);
+      f(x0 + 5, 12 + E, 1, 1, H1);
+      f(x0 + 12, 12 + E, 2, 2, L);
+      f(x0 + 12, 12 + E, 1, 1, H1);
     }
     // 양끝 마감
-    f(0, 0, 1, 16, OUT);
-    f(w - 1, 0, 1, 16, OUT);
+    f(0, 0, 1, h, OUT);
+    f(w - 1, 0, 1, h, OUT);
     g.clearRect(0, 0, 1, 1);
     g.clearRect(w - 1, 0, 1, 1);
-    g.clearRect(0, 15, 1, 1);
-    g.clearRect(w - 1, 15, 1, 1);
+    g.clearRect(0, h - 1, 1, 1);
+    g.clearRect(w - 1, h - 1, 1, 1);
     f(1, 0, 1, 1, OUT);
     f(w - 2, 0, 1, 1, OUT);
     f(0, 1, 1, 1, OUT);
@@ -75,7 +76,7 @@
   /* =======================================================
      사다리 : 청록 철제
      ======================================================= */
-  SPR.LADDER_W = 20;
+  SPR.LADDER_W = 30;
   SPR.LADDER_EXT = 7; // 발판 위로 튀어나온 높이
   SPR.ladder = function (hpx, col) {
     col = col || TEAL;
@@ -106,12 +107,12 @@
      파이프 : 마리오풍 워프 파이프 (색 파라미터)
      ======================================================= */
   SPR.PIPE_W = 48;
-  SPR.PIPE_H = 40;
+  SPR.PIPE_H = 56;
   const pipeCache = {};
   SPR.pipe = function (col) {
     col = col || PINK;
     if (pipeCache[col]) return pipeCache[col];
-    const W = 48, H = 40;
+    const W = 48, H = 56;
     const c = cv(W + 2, H + 2), g = g2(c);
     const hi = PX.hi(col, 0.42), hi2 = PX.hi(col, 0.78), lo = PX.lo(col, 0.3), lo2 = PX.lo(col, 0.55);
     const f = (x, y, w, h, cc) => { g.fillStyle = cc; g.fillRect(x + 1, y + 1, w, h); };
@@ -128,14 +129,14 @@
     g.clearRect(1, 16, 1, 1);
     g.clearRect(48, 16, 1, 1);
     // 몸통
-    f(4, 16, 40, 24, col);
+    f(4, 16, 40, 40, col);
     f(4, 16, 40, 3, lo2);
-    f(7, 19, 5, 21, hi);
-    f(8, 19, 2, 21, hi2);
-    f(33, 19, 8, 21, lo);
-    f(37, 19, 4, 21, lo2);
+    f(7, 19, 5, 37, hi);
+    f(8, 19, 2, 37, hi2);
+    f(33, 19, 8, 37, lo);
+    f(37, 19, 4, 37, lo2);
     // 아랫단 그림자
-    f(4, 38, 40, 2, lo);
+    f(4, 54, 40, 2, lo);
     pipeCache[col] = PX.outline(c, PX.lo(col, 0.78));
     return pipeCache[col];
   };
@@ -143,35 +144,28 @@
   /* =======================================================
      키위 (코인 대체)
      ======================================================= */
-  function kiwiBase() {
-    const S = 18;
-    const c = cv(S, S), g = g2(c);
-    const cx = 9, cy = 9;
-    PX.ellipse(g, cx, cy, 7.8, 7.8, '#6b3f10');
-    PX.ellipse(g, cx - 0.6, cy - 0.6, 7.4, 7.4, '#a8691f');
-    PX.ellipse(g, cx - 1, cy - 1, 6.0, 6.0, '#8fc22a');
-    PX.ellipse(g, cx, cy, 5.6, 5.6, '#9fd02f');
-    PX.ellipse(g, cx, cy, 4.2, 4.2, '#b9e04a');
-    PX.ellipse(g, cx, cy, 3.1, 3.1, '#e6ecb0');
-    PX.ellipse(g, cx, cy, 2.2, 2.2, '#fff6c4');
-    // 방사 줄무늬 느낌
-    g.fillStyle = '#7fb320';
-    for (let a = 0; a < 8; a++) {
-      const ang = (a * Math.PI) / 4 + Math.PI / 8;
-      g.fillRect(Math.round(cx + Math.cos(ang) * 5.2 - 0.5), Math.round(cy + Math.sin(ang) * 5.2 - 0.5), 1, 1);
+  // 껍질 두께가 어느 쪽에서나 같도록 거리 기준으로 한 픽셀씩 칠함
+  function kiwiFrame(sx) {
+    const S = 18, c = cv(S, S), g = g2(c), cx = S / 2, cy = S / 2;
+    const rings = [[1.9, '#fff6c4'], [3.0, '#e6ecb0'], [4.3, '#b9e04a'], [5.6, '#9fd02f'], [6.2, '#7fb320'], [7.0, '#a8691f'], [7.8, '#6b3f10']];
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const dx = (x + 0.5 - cx) / sx, dy = y + 0.5 - cy, d = Math.sqrt(dx * dx + dy * dy);
+      const r = rings.find((q) => d < q[0]);
+      if (!r) continue;
+      g.fillStyle = r[1]; g.fillRect(x, y, 1, 1);
     }
-    // 씨앗
-    g.fillStyle = '#1f150a';
-    for (let a = 0; a < 8; a++) {
-      const ang = (a * Math.PI) / 4;
-      g.fillRect(Math.round(cx + Math.cos(ang) * 4.1 - 0.5), Math.round(cy + Math.sin(ang) * 4.1 - 0.5), 1, 1);
+    if (sx > 0.5) {
+      g.fillStyle = '#1f150a';
+      for (let a = 0; a < 8; a++) {
+        const ang = (a * Math.PI) / 4 + Math.PI / 8;
+        g.fillRect(Math.round(cx + Math.cos(ang) * 3.7 * sx - 0.5), Math.round(cy + Math.sin(ang) * 3.7 - 0.5), 1, 1);
+      }
+      g.fillStyle = '#f2ffc8';
+      g.fillRect(Math.round(cx - 3.5 * sx), 5, 2, 1);
     }
-    // 하이라이트
-    g.fillStyle = '#f2ffc8';
-    g.fillRect(4, 4, 2, 1);
-    g.fillRect(4, 5, 1, 1);
     return PX.outline(c, '#2f1c06');
   }
+  function kiwiBase() { return kiwiFrame(1); }
   SPR.kiwiBase = null;
   SPR.kiwi = [];
   SPR.kiwiIcon = null;
@@ -369,11 +363,11 @@
 
   /* 조작 안내 표지판 : 왼쪽 = 방향키(이동) / 오른쪽 = 점프하는 캐릭터 + SPACE */
   SPR.sign = function () {
-    const W = 120, BH = 76, H = 102; // 보드 높이 76 + 기둥
+    const W = 96, BH = 58, H = 80; // 보드 높이 + 기둥
     const c = cv(W, H), g = g2(c);
     const f = (x, y, w, h, cc) => { g.fillStyle = cc; g.fillRect(x, y, w, h); };
     // 기둥
-    for (const px of [22, 90]) {
+    for (const px of [16, 72]) {
       f(px, BH - 2, 8, H - BH + 2, '#8a5424');
       f(px, BH - 2, 2, H - BH + 2, '#bb8140');
       f(px + 6, BH - 2, 2, H - BH + 2, '#5e3714');
@@ -393,29 +387,29 @@
     for (const [nx, ny] of [[2, 2], [W - 4, 2], [2, BH - 4], [W - 4, BH - 4]]) f(nx, ny, 2, 2, '#e0c490');
     g.clearRect(0, 0, 1, 1); g.clearRect(W - 1, 0, 1, 1); g.clearRect(0, BH - 1, 1, 1); g.clearRect(W - 1, BH - 1, 1, 1);
 
-    // ---- 왼쪽 : 방향키 (가운데 x = 31)
-    const k = 14, gap = 2;
+    // ---- 왼쪽 : 방향키 (가운데 x = 24)
+    const k = 11, gap = 2;
     const clusterW = k * 3 + gap * 2;
-    const x0 = 31 - Math.floor(clusterW / 2), yTop = Math.floor((BH - (k * 2 + gap)) / 2), yBot = yTop + k + gap;
+    const x0 = 24 - Math.floor(clusterW / 2), yTop = Math.floor((BH - (k * 2 + gap)) / 2), yBot = yTop + k + gap;
     keycap(g, x0 + k + gap, yTop, k, k);
     keycap(g, x0, yBot, k, k);
     keycap(g, x0 + k + gap, yBot, k, k);
     keycap(g, x0 + (k + gap) * 2, yBot, k, k);
-    arrowGlyph(g, 'up', x0 + k + gap + 3, yTop + 3, '#2b2d42');
-    arrowGlyph(g, 'left', x0 + 3, yBot + 4, '#2b2d42');
-    arrowGlyph(g, 'down', x0 + k + gap + 3, yBot + 3, '#2b2d42');
-    arrowGlyph(g, 'right', x0 + (k + gap) * 2 + 3, yBot + 4, '#2b2d42');
+    arrowGlyph(g, 'up', x0 + k + gap + 3, yTop + 2, '#2b2d42');
+    arrowGlyph(g, 'left', x0 + 3, yBot + 3, '#2b2d42');
+    arrowGlyph(g, 'down', x0 + k + gap + 3, yBot + 2, '#2b2d42');
+    arrowGlyph(g, 'right', x0 + (k + gap) * 2 + 3, yBot + 3, '#2b2d42');
 
     // ---- 가운데 구분선 (실선)
-    f(60, 12, 2, BH - 24, '#c9a96a');
-    f(60, 12, 1, BH - 24, '#e3c88e');
+    f(48, 10, 2, BH - 20, '#c9a96a');
+    f(48, 10, 1, BH - 20, '#e3c88e');
 
-    // ---- 오른쪽 : 작은 점프 그림 + SPACE (가운데 x = 91)
+    // ---- 오른쪽 : 작은 점프 그림 + SPACE (가운데 x = 72)
     const jp = SPR.miniJump();
-    g.drawImage(jp, 91 - Math.floor(jp.width / 2), 16);
-    const sw = 42, sx = 91 - sw / 2, sy = 49;
-    keycap(g, sx, sy, sw, 14);
-    microText(g, 'SPACE', 91 - Math.floor(microW('SPACE') / 2), sy + 4, '#2b2d42');
+    g.drawImage(jp, 72 - Math.floor(jp.width / 2), 7);
+    const sw = 34, sx = 72 - sw / 2, sy = 7 + jp.height + 3;
+    keycap(g, sx, sy, sw, 13);
+    microText(g, 'SPACE', 72 - Math.floor(microW('SPACE') / 2), sy + 4, '#2b2d42');
     return c;
   };
 
@@ -476,7 +470,7 @@
   SPR.build = function () {
     SPR.kiwiBase = kiwiBase();
     SPR.kiwiIcon = SPR.kiwiBase;
-    SPR.kiwi = [18, 12, 6, 12].map((w) => PX.hscale(SPR.kiwiBase, w));
+    SPR.kiwi = [1, 0.66, 0.34, 0.66].map(kiwiFrame);
     SPR.sparkle = [0, 1, 2, 3].map(sparkle);
     SPR.spOn = SPR.speaker(true);
     SPR.spOff = SPR.speaker(false);
