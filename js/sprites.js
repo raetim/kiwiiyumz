@@ -18,7 +18,7 @@
     col = col || PINK;
     const key = wt + col;
     if (platCache[key]) return platCache[key];
-    const E = 8; // 세로 두께 추가
+    const E = 6; // 세로 두께 추가 (칸 가로:세로 = 4:3)
     const w = wt * 16, h = 16 + E;
     const c = cv(w, h), g = g2(c);
     const OUT = PX.lo(col, 0.72), H2 = PX.hi(col, 0.72), H1 = PX.hi(col, 0.38), B = col, M = PX.lo(col, 0.16), L = PX.lo(col, 0.38);
@@ -107,12 +107,12 @@
      파이프 : 마리오풍 워프 파이프 (색 파라미터)
      ======================================================= */
   SPR.PIPE_W = 48;
-  SPR.PIPE_H = 56;
+  SPR.PIPE_H = 44;
   const pipeCache = {};
   SPR.pipe = function (col) {
     col = col || PINK;
     if (pipeCache[col]) return pipeCache[col];
-    const W = 48, H = 56;
+    const W = 48, H = 44;
     const c = cv(W + 2, H + 2), g = g2(c);
     const hi = PX.hi(col, 0.42), hi2 = PX.hi(col, 0.78), lo = PX.lo(col, 0.3), lo2 = PX.lo(col, 0.55);
     const f = (x, y, w, h, cc) => { g.fillStyle = cc; g.fillRect(x + 1, y + 1, w, h); };
@@ -129,14 +129,14 @@
     g.clearRect(1, 16, 1, 1);
     g.clearRect(48, 16, 1, 1);
     // 몸통
-    f(4, 16, 40, 40, col);
+    f(4, 16, 40, 28, col);
     f(4, 16, 40, 3, lo2);
-    f(7, 19, 5, 37, hi);
-    f(8, 19, 2, 37, hi2);
-    f(33, 19, 8, 37, lo);
-    f(37, 19, 4, 37, lo2);
+    f(7, 19, 5, 25, hi);
+    f(8, 19, 2, 25, hi2);
+    f(33, 19, 8, 25, lo);
+    f(37, 19, 4, 25, lo2);
     // 아랫단 그림자
-    f(4, 54, 40, 2, lo);
+    f(4, 42, 40, 2, lo);
     pipeCache[col] = PX.outline(c, PX.lo(col, 0.78));
     return pipeCache[col];
   };
@@ -395,21 +395,22 @@
     keycap(g, x0, yBot, k, k);
     keycap(g, x0 + k + gap, yBot, k, k);
     keycap(g, x0 + (k + gap) * 2, yBot, k, k);
-    arrowGlyph(g, 'up', x0 + k + gap + 3, yTop + 2, '#2b2d42');
-    arrowGlyph(g, 'left', x0 + 3, yBot + 3, '#2b2d42');
-    arrowGlyph(g, 'down', x0 + k + gap + 3, yBot + 2, '#2b2d42');
-    arrowGlyph(g, 'right', x0 + (k + gap) * 2 + 3, yBot + 3, '#2b2d42');
+    arrowGlyph(g, 'up', x0 + k + gap + 2, yTop + 1, '#2b2d42');
+    arrowGlyph(g, 'left', x0 + 3, yBot + 1, '#2b2d42');
+    arrowGlyph(g, 'down', x0 + k + gap + 2, yBot + 1, '#2b2d42');
+    arrowGlyph(g, 'right', x0 + (k + gap) * 2 + 2, yBot + 1, '#2b2d42');
 
     // ---- 가운데 구분선 (실선)
-    f(48, 10, 2, BH - 20, '#c9a96a');
-    f(48, 10, 1, BH - 20, '#e3c88e');
+    f(47, 10, 2, BH - 20, '#c9a96a');
+    f(47, 10, 1, BH - 20, '#e3c88e');
 
     // ---- 오른쪽 : 작은 점프 그림 + SPACE (가운데 x = 72)
     const jp = SPR.miniJump();
-    g.drawImage(jp, 72 - Math.floor(jp.width / 2), 7);
-    const sw = 34, sx = 72 - sw / 2, sy = 7 + jp.height + 3;
-    keycap(g, sx, sy, sw, 13);
-    microText(g, 'SPACE', 72 - Math.floor(microW('SPACE') / 2), sy + 4, '#2b2d42');
+    const kh = 11, gapJ = 3, top = Math.round((BH - (jp.height + gapJ + kh)) / 2);
+    g.drawImage(jp, 72 - Math.floor(jp.width / 2), top);
+    const sw = 33, sx = 72 - 16, sy = top + jp.height + gapJ;
+    keycap(g, sx, sy, sw, kh);
+    microText(g, 'SPACE', sx + Math.floor((sw - microW('SPACE')) / 2), sy + 2, '#2b2d42');
     return c;
   };
 

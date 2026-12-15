@@ -14,7 +14,7 @@
 
   const plat = (tx, ty, w) => ({ x: tx * T, y: ty * T, w: w * T, h: T });
   const lad = (tx, ty1, ty2) => ({ x: tx * T + T / 2, top: ty1 * T, bottom: ty2 * T });
-  const PW = 48, PH = 56;
+  const PW = 48, PH = 44;
   const pipe = (id, label, tx, ty, color, to, arrive) => ({ id, label, x: tx * T, y: ty * T, w: PW, h: PH, color, to, arrive });
 
   const maps = (World.maps = {});
