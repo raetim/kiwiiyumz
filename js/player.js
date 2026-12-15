@@ -140,7 +140,11 @@
     return rows.map((r) => r.join(''));
   })();
   const SIDE_FREE = SIDE.map((r, y) => (y >= 17 && y <= 30)
-    ? r.split('').map((ch, x) => ((x <= 2 || (x >= 15 && x < W)) && ch !== '.' ? texNavy(x, y) : ch)).join('') : r);
+    ? r.split('').map((ch, x) => {
+      if (ch === '.') return ch;
+      const arm = x <= 4 || (x >= 13 && x < W) || 'wxGqo'.includes(ch);   // 주머니 팔과 흰 줄을 전부 지우고 몸통 질감으로
+      return arm ? texNavy(x, y) : ch;
+    }).join('') : r);
   const SW = SIDE[0].length, SOX = (CWD - SW) >> 1;
   function buildSide(o) {
     const [c, g] = newC();
