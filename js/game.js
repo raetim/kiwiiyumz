@@ -463,14 +463,14 @@
       const cx = pp.x + pp.w / 2 - sx;
       const top = pp.y - pp.h - sy;
       if (cx < -80 || cx > VW + 80 || top < -60 || top > VH + 20) return;
-      if (pp.id !== 'exit') PX.drawText(ctx, pp.label, Math.round(cx), top - 70, { align: 'center', color: '#ffffff', outline: '#3a0a28', size: 16 });
+      if (pp.id !== 'exit') PX.drawText(ctx, pp.label, Math.round(cx), top - (pp === hintPipe ? 66 : 38), { align: 'center', color: '#ffffff', outline: '#3a0a28', size: 16 });
       const bob = Math.floor(tick / 24) % 2 ? 3 : 0;
       if (pp !== hintPipe) ctx.drawImage(SPR.arrow, Math.round(cx) - 5, top - 14 + bob);
     });
     if (hintPipe) {
       const cx = hintPipe.x + hintPipe.w / 2 - sx;
       const top = hintPipe.y - hintPipe.h - sy;
-      if (Math.floor(tick / 30) % 2 === 0) PX.drawText(ctx, 'PRESS DOWN', Math.round(cx), top - (hintPipe.id === 'exit' ? 70 : 90), { align: 'center', color: '#fff27a', outline: '#3a0a28', size: 16 });
+      if (Math.floor(tick / 30) % 2 === 0) PX.drawText(ctx, 'PRESS DOWN', Math.round(cx), top - (hintPipe.id === 'exit' ? 66 : 86), { align: 'center', color: '#fff27a', outline: '#3a0a28', size: 16 });
     }
 
     drawHUD();
