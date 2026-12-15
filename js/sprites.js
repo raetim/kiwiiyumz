@@ -810,9 +810,9 @@
   };
 
 
-  /* 펠리컨 : 44x30, 오른쪽을 봄 (날갯짓 2프레임) */
+  /* 펠리컨 : 오른쪽을 봄 (날갯짓 2프레임) / 길고 큰 부리와 늘어진 주머니 */
   function pelicanFrame(up) {
-    const W = 46, H = 32, c = cv(W, H), g = g2(c);
+    const W = 60, H = 34, c = cv(W, H), g = g2(c);
     const px = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
     const ell = (cx, cy, rx, ry, x, y) => ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1;
     const tri = (ax, ay, bx, by, cx, cy, x, y) => {
@@ -820,19 +820,20 @@
       const d1 = d(x + 0.5, y + 0.5, ax, ay, bx, by), d2 = d(x + 0.5, y + 0.5, bx, by, cx, cy), d3 = d(x + 0.5, y + 0.5, cx, cy, ax, ay);
       return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
     };
-    const cy0 = up ? 20 : 12; // 몸통 중심
+    const cy0 = up ? 21 : 12;
+    const hx = 34, hy = cy0 - 8; // 머리 중심
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      // 몸통, 목, 머리
       if (ell(18, cy0 + 2, 11, 5.5, x, y)) px(x, y, y > cy0 + 4 ? '#d9dad2' : '#f6f6ef');
-      else if (ell(29, cy0 - 3, 3.2, 5, x, y)) px(x, y, '#f6f6ef');
-      else if (ell(32, cy0 - 7, 3.8, 3.4, x, y)) px(x, y, '#fffdf2');
+      else if (ell(29, cy0 - 3, 3.2, 5.5, x, y)) px(x, y, '#f6f6ef');
+      else if (ell(hx, hy, 4, 3.5, x, y)) px(x, y, '#fffdf2');
       else if (tri(8, cy0, 3, cy0 - 1, 8, cy0 + 5, x, y)) px(x, y, '#c9cac2');
-      // 부리 (위쪽 길쭉 + 아래 주머니)
-      else if (y >= cy0 - 8 && y <= cy0 - 7 && x >= 35 && x <= 44) px(x, y, '#f0a030');
-      else if (ell(39, cy0 - 5, 5.6, 2.8, x, y) && y >= cy0 - 6) px(x, y, '#f7c64a');
+      // 윗부리 : 길고 곧게 + 끝이 살짝 굽음
+      else if (x >= 37 && x <= 57 && y >= hy + 1 && y <= hy + 2 + (x > 54 ? 1 : 0)) px(x, y, y === hy + 1 ? '#f7b648' : '#e08a22');
+      // 아랫부리 주머니 : 크게 늘어짐
+      else if (x >= 37 && x <= 56 && y > hy + 2 && y <= hy + 3 + Math.round(6.5 * Math.pow(Math.max(0, 1 - (x - 37) / 21), 0.75))) px(x, y, y > hy + 6 ? '#f7d36a' : '#f9c94c');
     }
-    px(33, cy0 - 8, '#111'); px(34, cy0 - 8, '#111');
-    // 날개
+    px(hx + 1, hy - 1, '#111'); px(hx + 2, hy - 1, '#111');
+    for (let x = 38; x <= 55; x += 3) px(x, hy + 4, '#d59a2c'); // 주머니 주름
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const inW = up ? tri(11, cy0 + 1, 25, cy0 + 1, 5, 1, x, y) : tri(11, cy0 + 4, 25, cy0 + 4, 5, H - 2, x, y);
       if (!inW) continue;

@@ -840,8 +840,8 @@
         continue;
       }
       const bob = Math.round(Math.sin(p.t / 9) * 1);
-      ctx.drawImage(fr[side], Math.round(p.x - fr[side].width / 2 - sx), Math.round(p.y - 14 - sy + bob));
-      if (p.carry) ctx.drawImage(SPR.kiwi[0], 0, 0, 18, 18, Math.round(p.x + p.dir * 17 - 6 - sx), Math.round(p.y + 2 - sy + bob), 12, 12);
+      ctx.drawImage(fr[side], Math.round(p.x - (p.dir > 0 ? 20 : 40) - sx), Math.round(p.y - 18 - sy + bob));
+      if (p.carry) ctx.drawImage(SPR.kiwi[0], 0, 0, 18, 18, Math.round(p.x + p.dir * 27 - 6 - sx), Math.round(p.y - 8 - sy + bob), 12, 12);
     }
     for (const b of blocks) {
       const img = b.st === 'hit' ? SPR.qblockHit : SPR.qblockF[[0, 1, 1, 0, 2][Math.floor(tick / 7) % 5]];
