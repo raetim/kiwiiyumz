@@ -34,6 +34,8 @@
     kiwi() { this.beep(988, 0.07, 0.04); this.beep(1319, 0.13, 0.04, 0.07); },
     pipe() { this.beep(520, 0.32, 0.05, 0, 110); },
     pop() { this.beep(160, 0.28, 0.05, 0, 620); },
+    stomp() { this.beep(420, 0.08, 0.05, 0, 120); this.beep(220, 0.1, 0.04, 0.05, 90); },
+    hurt() { this.beep(260, 0.3, 0.06, 0, 60, 'sawtooth'); },
     land() { this.beep(120, 0.05, 0.03, 0, 80, 'triangle'); },
     toggle() { this.muted = !this.muted; return this.muted; },
   });

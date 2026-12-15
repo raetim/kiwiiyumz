@@ -635,6 +635,43 @@
   SPR.player = {};
   SPR.playerAnchor = { x: 18, y: 48 };
 
+
+  /* 키위새 (적) : 28x19 도트, 오른쪽을 봄 */
+  function birdFrame(step, squish) {
+    const W = 28, H = 19;
+    const c = cv(W, H), g = g2(c);
+    const ell = (cx, cy, rx, ry, x, y) => ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1;
+    const inS = (x, y) => ell(10, 9, 9.5, 7, x, y) || ell(19, 8, 4.2, 3.6, x, y);
+    const px = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (inS(x, y)) {
+        let col = '#8d5b2e';
+        if (y >= 13) col = '#6d4423';
+        else if ((x * 3 + y * 5) % 7 === 0 && y < 12) col = '#a8723a';
+        else if ((x + y * 2) % 9 === 0) col = '#74491f';
+        px(x, y, col);
+      } else if (inS(x + 1, y) || inS(x - 1, y) || inS(x, y + 1) || inS(x, y - 1)) px(x, y, '#2e1b0c');
+    }
+    // 부리
+    for (let x = 22; x <= 27; x++) px(x, 9, '#f0d38a');
+    px(22, 10, '#f0d38a'); px(23, 10, '#d8b560'); px(24, 10, '#d8b560');
+    px(27, 9, '#c79a45');
+    // 눈
+    px(20, 7, '#111'); px(19, 6, '#fff');
+    // 다리
+    const lx = step ? [7, 13] : [9, 15];
+    for (const x of lx) { px(x, 16, '#f4a62b'); px(x, 17, '#f4a62b'); px(x + 1, 18, '#f4a62b'); px(x, 18, '#f4a62b'); px(x - 1, 18, '#f4a62b'); }
+    if (!squish) return c;
+    const d = cv(W + 6, 8), gd = g2(d);
+    gd.drawImage(c, 0, 0, W, 16, 0, 2, W + 6, 6);
+    return d;
+  }
+  SPR.buildBird = function () {
+    const mk = (f) => ({ r: f, l: PX.flip(f) });
+    SPR.bird = [mk(birdFrame(0)), mk(birdFrame(1))];
+    SPR.birdDead = mk(birdFrame(0, true));
+  };
+
   SPR.build = function () {
     SPR.kiwiBase = kiwiBase();
     SPR.kiwiIcon = SPR.kiwiBase;
@@ -644,6 +681,7 @@
     SPR.spOff = SPR.speaker(false);
     SPR.arrow = SPR.downArrow();
 
+    SPR.buildBird();
     SPR.buildPlayer();
     SPR.signImg = SPR.sign();
   };

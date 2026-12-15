@@ -21,6 +21,9 @@
   const SINK = 44;
   const KIWI_RESPAWN = 60 * 25; // 키위가 다시 생기는 시간 (25초) // 파이프로 가라앉는 깊이
   const STEP = 1000 / 60;
+  const KB_T = 52; // 넉백 지속 틱
+  const birds = [];
+  let birdTimer = 240;
 
   /* ---------- 입력 ---------- */
   const keys = { left: false, right: false, up: false, down: false, jump: false };
@@ -37,7 +40,7 @@
   const P = {
     x: 0, y: 0, vx: 0, vy: 0, face: 1, grounded: false, crouch: false,
     coyote: 0, jbuf: 0, climb: null, climbCd: 0, climbAnim: 0, walkT: 0,
-    safe: { x: 0, y: 0 }, blink: 0, sink: 0, wasGrounded: false,
+    safe: { x: 0, y: 0 }, blink: 0, sink: 0, wasGrounded: false, kb: 0, kbvx: 0,
   };
   let needRelease = false; // 파이프에서 막 나왔을 때 ↓ 를 한 번 떼야 다시 들어감
   let activePipe = null;
@@ -45,7 +48,7 @@
   const fx = []; // 스파클
   let hintPipe = null;
 
-  window.__game = { P, cam, get mode() { return mode; }, get kiwi() { return kiwiCount; }, keys };
+  window.__game = { P, cam, birds, spawnBird, get mode() { return mode; }, get kiwi() { return kiwiCount; }, keys };
 
   /* ---------- 리사이즈 : 정수 배율(기기 픽셀 기준)로 꽉 채움 ---------- */
   function resize() {
@@ -142,6 +145,63 @@
     return null;
   }
 
+
+  /* ---------- 키위새 (메인 맵에만 등장) ---------- */
+  function spawnBird() {
+    const cx = cam.x + VW / 2;
+    const cands = [];
+    for (const s of supports) {
+      if (s.pipe || s.x2 - s.x1 < 70) continue;
+      const lo = Math.max(s.x1 + 14, cam.x - 120), hi2 = Math.min(s.x2 - 14, cam.x + VW + 120);
+      if (hi2 - lo < 30) continue;
+      if (s.y < cam.y - 20 || s.y > cam.y + VH + 40) continue;
+      cands.push({ s, lo, hi: hi2 });
+    }
+    if (!cands.length) return;
+    for (let n = 0; n < 6; n++) {
+      const c = cands[Math.floor(Math.random() * cands.length)];
+      const x = c.lo + Math.random() * (c.hi - c.lo);
+      if (Math.abs(x - P.x) < 110 && Math.abs(c.s.y - P.y) < 80) continue;
+      birds.push({ x, y: c.s.y, x1: c.s.x1 + 12, x2: c.s.x2 - 12, dir: Math.random() < 0.5 ? -1 : 1, st: 'walk', t: 0, born: tick });
+      fx.push({ x, y: c.s.y - 10, t: 0 });
+      return;
+    }
+  }
+  function updateBirds() {
+    if (World.id !== 'main') { birds.length = 0; return; }
+    if (--birdTimer <= 0) {
+      birdTimer = 360 + Math.floor(Math.random() * 420);
+      if (birds.length < 3) spawnBird();
+    }
+    const top = P.y - boxH();
+    for (let i = birds.length - 1; i >= 0; i--) {
+      const b = birds[i];
+      b.t++;
+      if (b.st === 'dead') { if (b.t > 40) birds.splice(i, 1); continue; }
+      b.x += b.dir * 0.55;
+      if (b.x < b.x1) { b.x = b.x1; b.dir = 1; } else if (b.x > b.x2) { b.x = b.x2; b.dir = -1; }
+      for (const pp of World.pipes) {
+        if (Math.abs(pp.y - pp.h - b.y) < 1 || Math.abs(pp.y - b.y) > 1) continue;
+        if (b.x + 11 > pp.x && b.x - 11 < pp.x + pp.w) b.dir = b.x < pp.x + pp.w / 2 ? -1 : 1;
+      }
+      if (Math.abs(b.x - P.x) > VW * 1.6 || tick - b.born > 3600) { birds.splice(i, 1); continue; }
+      if (P.blink > 0 || P.climb || b.t < 20) continue;
+      if (Math.abs(b.x - P.x) < HW + 10 && P.y > b.y - 17 && top < b.y) {
+        if (P.vy > 0.3 && P.y < b.y - 5) {
+          b.st = 'dead'; b.t = 0;
+          P.vy = keys.jump ? -5 : -3.6; P.grounded = false; P.coyote = 0;
+          fx.push({ x: b.x, y: b.y - 8, t: 0 });
+          Snd.stomp();
+        } else {
+          const away = P.x >= b.x ? 1 : -1;
+          P.kb = KB_T; P.kbvx = away * 5.6; P.vy = -3.6; P.grounded = false; P.climb = null;
+          P.blink = 100; P.face = -away;
+          Snd.hurt();
+        }
+      }
+    }
+  }
+
   /* ---------- 플레이어 업데이트 ---------- */
   function updatePlayer() {
     const L = keys.left, R = keys.right, U = keys.up, D = keys.down;
@@ -187,15 +247,16 @@
 
     /* 파이프 들어가기 */
     if (!D) needRelease = false;
-    if (D && P.grounded && !needRelease) {
+    if (D && P.grounded && !needRelease && !P.kb) {
       const pp = pipeUnder();
       if (pp) { startEnter(pp); return; }
     }
 
-    P.crouch = P.grounded && D;
+    P.crouch = P.grounded && D && !P.kb;
     let mv = P.crouch ? 0 : dir;
     P.vx = mv * SPEED;
     if (mv) P.face = mv;
+    if (P.kb > 0) { P.kb--; P.crouch = false; P.vx = P.kbvx * (0.35 + 0.65 * P.kb / KB_T); P.jbuf = 0; }
 
     /* 아래 점프 : ↓ + SPACE 로 발판 아래로 내려가기 (메이플 방식) */
     if (P.jbuf > 0 && D && P.grounded && canDropDown()) {
@@ -231,7 +292,7 @@
       }
     }
     if (P.y > World.H + 80) {
-      P.x = P.safe.x; P.y = P.safe.y; P.vx = P.vy = 0; P.blink = 36;
+      P.y = -60; P.vx = 0; P.vy = 4; P.kb = 0; P.blink = 60; P.climb = null; P.grounded = false;
       Snd.pop();
     }
 
@@ -359,7 +420,7 @@
   function update() {
     tick++;
     if (window.Tracks && Tracks.isOpen()) { /* 작품 창이 열린 동안 정지 */ }
-    else if (mode === 'play') updatePlayer();
+    else if (mode === 'play') { updatePlayer(); updateBirds(); }
     else if (mode === 'enter') updateEnter();
     else if (mode === 'wipeIn' || mode === 'wipeOut') updateWipe();
     else if (mode === 'leave') updateLeave();
@@ -443,6 +504,12 @@
       if (k.x < sx - 12 || k.x > sx + VW + 12 || k.y < sy - 12 || k.y > sy + VH + 12) continue;
       const img = SPR.kiwi[(Math.floor(tick / 8) + k.ph) % 4];
       ctx.drawImage(img, k.x - 9 - sx, k.y - 9 - sy);
+    }
+    for (const b of birds) {
+      if (b.x < sx - 40 || b.x > sx + VW + 40 || b.y < sy - 30 || b.y > sy + VH + 30) continue;
+      const side = b.dir > 0 ? 'r' : 'l';
+      const img = b.st === 'dead' ? SPR.birdDead[side] : SPR.bird[Math.floor(b.t / 10) % 2][side];
+      ctx.drawImage(img, Math.round(b.x - img.width / 2 - sx), Math.round(b.y - img.height - sy + 1));
     }
     for (const f of fx) ctx.drawImage(SPR.sparkle[Math.min(3, Math.floor(f.t / 4))], f.x - 12 - sx, f.y - 12 - sy);
 
