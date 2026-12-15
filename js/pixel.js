@@ -133,7 +133,7 @@
     const color = opt.color || '#ffffff';
     const out = opt.outline === undefined ? '#1b0a30' : opt.outline;
     const shadow = opt.shadow || null;
-    const key = [str, size, color, out, shadow].join('|');
+    const key = [str, size, color, out, shadow, opt.smooth ? 's' : ''].join('|');
     if (tcache[key]) return tcache[key];
 
     const font = size + 'px RoundedFixedsys, DungGeunMo, monospace';
@@ -142,6 +142,12 @@
     const tw = Math.ceil(mg.measureText(str).width);
     const pad = 3;
     const w = tw + pad * 2, h = Math.ceil(size * 1.25) + pad * 2;
+    if (opt.smooth) { // 작은 글자용 : 경계를 뭉개지 않고 폰트 그대로 그림 (윤곽선 없음)
+      const sc2 = PX.canvas(w, h), sg = PX.g(sc2);
+      sg.font = font; sg.textBaseline = 'top'; sg.fillStyle = color; sg.fillText(str, pad, pad);
+      sc2.pad = pad; sc2.textW = tw; tcache[key] = sc2;
+      return sc2;
+    }
     const tmp = PX.canvas(w, h);
     const tg = PX.g(tmp);
     tg.font = font;
