@@ -54,7 +54,7 @@ canvas {
 #loading[hidden] { display: none; }
 
 #wrap { position: relative; flex: none; line-height: 0; }
-#hi { position: absolute; left: 0; top: 0; pointer-events: none; image-rendering: auto; }
+#hi { position: absolute; left: 0; top: 0; pointer-events: none; image-rendering: pixelated; }
 
 /* ---------- 작품 플레이어 창 ---------- */
 #trackwin { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(8, 4, 24, 0.72); }

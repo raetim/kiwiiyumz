@@ -149,7 +149,7 @@
       L('kiwiiyum', 72, 28, '#ffffff'),
       L('ABOUT', 92, 56, '#24dfd9'),
     ];
-    ABOUT_TEXT.forEach((t, i) => labels.push(L(t, 92, 80 + i * 15, '#e8fffe', { size: 12, smooth: true })));
+    ABOUT_TEXT.forEach((t, i) => labels.push(L(t, 92, 80 + i * 18, '#e8fffe')));
     maps.about = {
       id: 'about', theme: 'black', accent: PINK, W: 30 * T, H: 18 * T,
       platforms,
@@ -191,9 +191,51 @@
       items,
     };
   }
+
+  /* =======================================================
+     CONTACT : 검은 우주 + 레트로 통신 화면
+     - 인스타그램 / 이메일 정보는 아래 CONTACT 를 고치면 됩니다
+       text : 화면에 보이는 글자,  url : 누르면 이동할 주소 (비우면 COMING SOON)
+       이메일은 url 을 'mailto:주소' 로 쓰면 메일 앱이 열립니다
+     ======================================================= */
+  const CONTACT = {
+    instagram: { text: '@instagram_id', url: '' },
+    email: { text: 'email@address.com', url: '' },
+  };
+  function defineContact() {
+    const kiwis = [];
+    const K = kiwiTools(kiwis);
+    const F = 15;
+    const platforms = { G: plat(0, F, 30), A: plat(8, F - 1, 6), B: plat(18, F - 1, 6) };
+    K.line(60, 110, F * T - 24, 2);
+    K.line(380, 440, F * T - 24, 3);
+    K.arc(60, 420, 150, 18, 6);
+    const items = [
+      { index: 0, kind: 'camera', label: 'INSTAGRAM', href: CONTACT.instagram.url, x: 8 * T + 48, y: (F - 1) * T },
+      { index: 1, kind: 'mail', label: 'E-MAIL', href: CONTACT.email.url, x: 18 * T + 48, y: (F - 1) * T },
+    ];
+    const panel = { x: 64, y: 24, w: 352, h: 104 };
+    const tx = panel.x, ty = panel.y;
+    const L = (text, x, y, color, opt) => Object.assign({ text, x: tx + x, y: ty + y, size: 16, color, align: 'left' }, opt || {});
+    const labels = [
+      L('SIGNAL CONNECTED', panel.w / 2, 5, '#5cff9a', { align: 'center', blink: true }),
+      L('INSTAGRAM', 100, 26, '#24dfd9'),
+      L(CONTACT.instagram.text, 100, 44, '#e8fffe'),
+      L('E-MAIL', 100, 62, '#24dfd9'),
+      L(CONTACT.email.text, 100, 80, '#e8fffe'),
+    ];
+    maps.contact = {
+      id: 'contact', theme: 'space', accent: PINK, W: 30 * T, H: 18 * T,
+      platforms, ladders: [],
+      pipes: [pipe('exit', 'EXIT', 2, F, PINK, 'main', 'contact')],
+      spawn: { x: 2 * T + 24, y: F * T },
+      sign: null, kiwis, labels, decor: false, comm: panel, items,
+      profile: { img: 'f0', x: tx + 16 + 32, y: ty + 24 + 38, h: 56 },
+    };
+  }
   defineAbout();
   definePortfolio();
-  defineSection('contact', 'CONTACT', PINK);
+  defineContact();
   defineSection('secret', '? ? ?', PINK);
 
   /* =======================================================
@@ -258,6 +300,12 @@
     if (m.room) {
       // 실내 배경은 가장 먼저 (발판 아래)
     }
+    if (m.comm) {
+      bg.drawImage(SPR.commScreen(m.comm.w, m.comm.h), m.comm.x, m.comm.y);
+      // 사진 틀
+      bg.fillStyle = '#1d5a3a'; bg.fillRect(m.comm.x + 14, m.comm.y + 22, 68, 76);
+      bg.fillStyle = '#0a1a12'; bg.fillRect(m.comm.x + 16, m.comm.y + 24, 64, 72);
+    }
     // PLAYER PROFILE 창
     if (m.panel) bg.drawImage(SPR.panel(m.panel.w, m.panel.h), m.panel.x, m.panel.y);
     // 튜토리얼 표지판
@@ -272,7 +320,7 @@
   };
 
   /* 현재 맵 전환 : World.xxx 를 그 맵 값으로 교체 */
-  const FIELDS = ['id', 'theme', 'accent', 'W', 'H', 'platforms', 'platformList', 'ladders', 'pipes', 'spawn', 'sign', 'kiwis', 'labels', 'panel', 'profile', 'items', 'back', 'front'];
+  const FIELDS = ['id', 'theme', 'accent', 'W', 'H', 'platforms', 'platformList', 'ladders', 'pipes', 'spawn', 'sign', 'kiwis', 'labels', 'panel', 'comm', 'profile', 'items', 'back', 'front'];
   World.use = function (id) {
     const m = maps[id];
     FIELDS.forEach((f) => { World[f] = m[f]; });

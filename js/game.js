@@ -369,7 +369,7 @@
     selItem = null;
     if (mode === 'play' && World.items && P.grounded && !(window.Tracks && Tracks.isOpen())) {
       for (const it of World.items) if (Math.abs(P.x - it.x) <= 40 && Math.abs(P.y - it.y) <= 1) selItem = it;
-      if (selItem && (latch.up || latch.enter)) { Tracks.open(selItem.index); clearKeys(); }
+      if (selItem && (latch.up || latch.enter)) { if (selItem.kind) { if (selItem.href) { if (/^mailto:/i.test(selItem.href)) location.href = selItem.href; else window.open(selItem.href, '_blank', 'noopener'); } } else Tracks.open(selItem.index); clearKeys(); }
     }
     latch.up = false; latch.enter = false;
     updateCamera(false);
@@ -392,9 +392,28 @@
     ctx.drawImage(img, pp.x - 1 - sx, pp.y - pp.h - 1 - sy);
   }
 
+  // 픽셀 별 (칸마다 하나씩, 반짝임 / 카메라보다 느리게 움직임)
+  function drawSpace(sx, sy) {
+    ctx.fillStyle = '#02020a'; ctx.fillRect(0, 0, VW, VH);
+    const CELL = 26, ox = Math.floor(sx * 0.4), oy = Math.floor(sy * 0.4);
+    for (let cy = Math.floor(oy / CELL); cy <= Math.floor((oy + VH) / CELL); cy++) {
+      for (let cx = Math.floor(ox / CELL); cx <= Math.floor((ox + VW) / CELL); cx++) {
+        const h = (((cx * 73856093) ^ (cy * 19349663)) >>> 0) % 1000;
+        if (h > 520) continue;
+        const px = cx * CELL + (h * 7) % CELL - ox, py = cy * CELL + (h * 13) % CELL - oy;
+        const ph = (tick + h * 3) % 120;
+        const big = h < 70, col = h % 3 === 0 ? '#9fb4ff' : h % 3 === 1 ? '#fff6c4' : '#ffffff';
+        if (ph > 100) { ctx.fillStyle = '#3a3f66'; ctx.fillRect(px, py, 1, 1); continue; }
+        ctx.fillStyle = col; ctx.fillRect(px, py, 1, 1);
+        if (big && ph < 60) { ctx.fillRect(px - 1, py, 3, 1); ctx.fillRect(px, py - 1, 1, 3); }
+      }
+    }
+  }
+
   function render() {
     const sx = cam.x, sy = cam.y;
     if (World.theme === 'black') { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, VH); }
+    else if (World.theme === 'space') drawSpace(sx, sy);
     else if (World.theme === 'room') { ctx.fillStyle = '#f6ebb8'; ctx.fillRect(0, 0, VW, VH); }
     else if (World.theme === 'cave') BG.drawCave(ctx, VW, VH, sx, sy, tick, World.accent);
     else BG.draw(ctx, VW, VH, sx, sy, tick);
@@ -408,12 +427,12 @@
     (World.items || []).forEach((it) => {
       const sel = it === selItem;
       const st = sel ? 1 + (Math.floor(tick / 10) % 2) : 0;
-      const img = SPR.monitor(st);
-      const mx = Math.round(it.x - 32 - sx), my = Math.round(it.y - 57 - sy);
+      const img = it.kind ? SPR.contactIcon(it.kind, sel ? 1 : 0) : SPR.monitor(st);
+      const mx = Math.round(it.x - (it.kind ? 24 : 32) - sx), my = Math.round(it.y - (it.kind ? 49 : 57) - sy);
       if (mx < -80 || mx > VW + 80) return;
       ctx.drawImage(img, mx, my);
-      PX.drawText(ctx, 'TRACK ' + String(it.index + 1).padStart(2, '0'), Math.round(it.x - sx), my - 24, { align: 'center', color: sel ? '#f42b83' : '#6b4b13', outline: '#fff6c8', size: 16 });
-      if (sel && Math.floor(tick / 30) % 2 === 0) PX.drawText(ctx, 'PRESS UP', Math.round(it.x - sx), my - 44, { align: 'center', color: '#f42b83', outline: '#fff6c8', size: 16 });
+      PX.drawText(ctx, it.kind ? it.label : 'TRACK ' + String(it.index + 1).padStart(2, '0'), Math.round(it.x - sx), my - 24, { align: 'center', color: sel ? '#f42b83' : (it.kind ? '#ffffff' : '#6b4b13'), outline: it.kind ? '#02020a' : '#fff6c8', size: 16 });
+      if (sel && Math.floor(tick / 30) % 2 === 0) PX.drawText(ctx, it.kind && !it.href ? 'COMING SOON' : 'PRESS UP', Math.round(it.x - sx), my - 44, { align: 'center', color: '#f42b83', outline: it.kind ? '#02020a' : '#fff6c8', size: 16 });
     });
 
     // 키위
@@ -433,7 +452,7 @@
       if (im && im.width) {
         const h = pr.h, w = (im.width * h) / im.height;
         hctx.setTransform(SDEV, 0, 0, SDEV, 0, 0);
-        hctx.imageSmoothingEnabled = true; hctx.imageSmoothingQuality = 'high';
+        hctx.imageSmoothingEnabled = false; // 안티에일리어싱 금지
         hctx.drawImage(im, pr.x - sx - w / 2, pr.y - sy - h / 2, w, h);
       }
     }
@@ -443,7 +462,7 @@
       const cx = Math.round((P.x - sx) * SDEV) / SDEV;
       const by = Math.round((P.y - sy + (sinking && activePipe ? P.sink : 0) + 1) * SDEV) / SDEV;
       hctx.setTransform(SDEV, 0, 0, SDEV, 0, 0);
-      hctx.imageSmoothingEnabled = true; hctx.imageSmoothingQuality = 'high';
+      hctx.imageSmoothingEnabled = false; // 안티에일리어싱 금지
       hctx.save();
       if (sinking && activePipe) { hctx.beginPath(); hctx.rect(0, 0, VW, activePipe.y - activePipe.h + 1 - sy); hctx.clip(); }
       hctx.translate(cx, by - h);
@@ -456,7 +475,7 @@
     ctx.drawImage(World.front, sx, sy, VW, VH, 0, 0, VW, VH);
 
     // 맵 글자 (섹션 맵)
-    (World.labels || []).forEach((l) => PX.drawText(ctx, l.text, Math.round(l.x - sx), Math.round(l.y - sy), { align: l.align || 'center', color: l.color, outline: l.outline, size: l.size, smooth: l.smooth }));
+    (World.labels || []).forEach((l) => { if (l.blink && Math.floor(tick / 40) % 2) return; PX.drawText(ctx, l.text, Math.round(l.x - sx), Math.round(l.y - sy), { align: l.align || 'center', color: l.color, outline: l.outline, size: l.size, smooth: l.smooth }); });
 
     // 파이프 라벨
     World.pipes.forEach((pp) => {

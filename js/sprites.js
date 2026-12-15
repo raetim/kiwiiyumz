@@ -489,6 +489,45 @@
     return c;
   };
 
+
+  /* =======================================================
+     CONTACT : 레트로 통신 화면 / 연락 아이콘 (브랜드 로고 대신 일반 아이콘)
+     ======================================================= */
+  SPR.commScreen = function (W, H) {
+    const c = cv(W, H), g = g2(c);
+    const f = (x, y, w, h, cc) => { g.fillStyle = cc; g.fillRect(x, y, w, h); };
+    f(0, 0, W, H, '#1c1f3a'); f(1, 1, W - 2, H - 2, '#3a3f78'); f(2, 2, W - 4, H - 4, '#14162e');
+    f(2, 2, W - 4, 1, '#6a70c4'); f(2, 2, 1, H - 4, '#6a70c4');
+    f(8, 8, W - 16, H - 16, '#0a1a12');
+    f(8, 8, W - 16, 1, '#1d5a3a'); f(8, 8, 1, H - 16, '#1d5a3a');
+    for (let y = 10; y < H - 8; y += 3) f(9, y, W - 18, 1, '#0d2418'); // 주사선
+    f(10, 10, 14, 2, '#2b7a52'); f(10, 10, 2, 8, '#2b7a52'); // 화면 반사
+    f(W - 12, H - 6, 3, 2, '#f42b83'); f(W - 18, H - 6, 3, 2, '#24dfd9'); // 전원 표시등
+    for (const [x, y] of [[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1]]) g.clearRect(x, y, 1, 1);
+    return c;
+  };
+  const iconCache = {};
+  SPR.contactIcon = function (kind, state) {
+    const key = kind + state; if (iconCache[key]) return iconCache[key];
+    const c = cv(48, 48), g = g2(c);
+    const f = (x, y, w, h, cc) => { g.fillStyle = cc; g.fillRect(x, y, w, h); };
+    const sel = state > 0, edge = sel ? '#f42b83' : '#24dfd9', body = '#0e1530', ink = sel ? '#fff27a' : '#8ff7f3';
+    f(0, 2, 48, 44, edge); f(2, 0, 44, 48, edge);
+    f(2, 2, 44, 44, '#2b3a78'); f(3, 3, 42, 42, body);
+    f(3, 3, 42, 1, '#1d2a5e');
+    if (kind === 'camera') {
+      f(10, 14, 28, 22, ink); f(12, 16, 24, 18, body);          // 본체
+      f(16, 10, 10, 5, ink);                                      // 윗부분
+      f(18, 19, 12, 12, ink); f(20, 21, 8, 8, body); f(22, 23, 4, 4, ink); // 렌즈
+      f(31, 18, 3, 2, ink);                                       // 플래시
+    } else {
+      f(8, 14, 32, 22, ink); f(10, 16, 28, 18, body);            // 봉투
+      for (let i = 0; i < 14; i++) { f(10 + i * 2, 16 + Math.floor(i * 0.9), 2, 2, ink); f(36 - i * 2, 16 + Math.floor(i * 0.9), 2, 2, ink); }
+    }
+    g.clearRect(0, 2, 1, 1); g.clearRect(47, 2, 1, 1);
+    return (iconCache[key] = c);
+  };
+
   /* 조작 안내 표지판 : 왼쪽 = 방향키(이동) / 오른쪽 = 점프하는 캐릭터 + SPACE */
   SPR.sign = function () {
     const W = 96, BH = 58, H = 80; // 보드 높이 + 기둥
