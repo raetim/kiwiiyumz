@@ -129,16 +129,31 @@
   function buildSide(o) {
     const [c, g] = newC();
     const B = o.bob || 0;
-    const put = (x0, x1, y0, y1, dx, dy) => {
-      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-        const ch = SIDE[y][x]; if (!ch || ch === '.') continue;
-        g.fillStyle = PAL[ch]; g.fillRect(x + dx + SOX, y + dy + PADY, 1, 1);
+    const put = (src, x0, x1, y0, y1, dx, dy, shear, lift, ox) => {
+      for (let y = y0; y <= y1; y++) {
+        const t = shear ? (y - LEG_A) / (H - 1 - LEG_A) : 0;
+        const sx = Math.round(shear * t);
+        const ly = (lift && y >= 45) ? lift : 0;
+        for (let x = x0; x <= x1; x++) {
+          const ch = src[y][x]; if (!ch || ch === '.') continue;
+          g.fillStyle = PAL[ch]; g.fillRect(x + dx + sx + ox, y + dy + ly + PADY, 1, 1);
+        }
       }
     };
-    const SM = 8, SPLIT = 43;
-    put(0, SW - 1, 0, SPLIT - 1, 0, B);                       // 머리+몸통+바지 윗부분
-    put(0, SM, SPLIT, H - 1, o.bx, o.by);                     // 뒷다리 아랫부분
-    put(SM + 1, SW - 1, SPLIT, H - 1, o.fx, o.fy);            // 앞다리 아랫부분
+    // 머리 + 몸통 + 엉덩이 (위쪽은 한 덩어리)
+    put(SIDE, 0, SW - 1, 0, LEG_A + 1, 0, B, 0, 0, SOX);
+    // 다리 : 엉덩이에서 발끝으로 갈수록 휘어지는 두 다리 (뒷다리 -> 앞다리)
+    put(ROWS, 2, 8, LEG_A + 2, H - 1, 0, 0, o.bx, o.by, SOX);
+    const toe = (x0) => {
+      for (let y = 45; y < H; y++) {
+        for (let k = 0; k < 3; k++) {
+          g.fillStyle = PAL[y === H - 1 ? 'o' : 'k'];
+          g.fillRect(x0 + k + SOX + o.fx, y + (o.fy || 0) + PADY, 1, 1);
+        }
+      }
+    };
+    put(ROWS, 9, 15, LEG_A + 2, H - 1, 0, 0, o.fx, o.fy, SOX);
+    toe(16);
     return ol(c);
   }
 
@@ -163,30 +178,40 @@
       [MID + 1, W - 1, LEG_A, H - 1, 0, o.lr],
     ]);
     const g = c.getContext('2d');
-    const arm = (x, top) => {
-      g.fillStyle = PAL.n; g.fillRect(x + OX, top + PADY, 3, 24 - top);
-      g.fillStyle = PAL.w; g.fillRect(x + OX, top + PADY, 1, 24 - top); g.fillRect(x + 2 + OX, top + PADY, 1, 24 - top);
-      g.fillStyle = PAL.s; g.fillRect(x + OX, top - 2 + PADY, 3, 2);
+    const arm = (x, top, dir) => {
+      const X = x + OX, T = top + PADY, L = 24 - top;
+      g.fillStyle = PAL.n; g.fillRect(X, T, 4, L);
+      g.fillStyle = PAL.N; g.fillRect(dir > 0 ? X : X + 3, T, 1, L);
+      g.fillStyle = PAL.x; g.fillRect(dir > 0 ? X + 3 : X, T + 2, 1, L - 2);
+      g.fillStyle = PAL.B; g.fillRect(X + 1, T + 1, 2, 1);
+      g.fillStyle = PAL.n; g.fillRect(dir > 0 ? X + 3 : X - 2, 17 + PADY, 3, 4);   // 어깨 연결
+      g.fillStyle = PAL.s; g.fillRect(X, T - 3, 4, 3);                              // 사다리를 잡은 손
+      g.fillStyle = PAL.P; g.fillRect(X, T - 1, 4, 1);
     };
-    arm(0, o.al); arm(15, o.ar);
+    arm(-1, o.al, 1); arm(15, o.ar, -1);
     return ol(c);
   }
 
   // ---------- 엎드리기 (옆모습, 오른쪽을 봄) ----------
   function buildProne() {
-    // 정면 도트를 옆으로 눕혀서(머리가 오른쪽) 같은 질감으로 사용
+    // 몸통/바지/신발은 정면 도트를 눕혀서, 머리는 옆모습 머리를 들어 올린 모습
     const [c, g] = newC();
-    const ox = (CWD - H) >> 1, oy = PADY + H - W;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const bodyLen = H - 17, ox = 3, base = PADY + H;      // base = 바닥 y
+    for (let y = 17; y < H; y++) for (let x = 0; x < W; x++) {
       const ch = ROWS[y][x]; if (ch === '.') continue;
-      g.fillStyle = PAL[ch]; g.fillRect(H - 1 - y + ox, x + oy, 1, 1);
+      g.fillStyle = PAL[ch]; g.fillRect(ox + (H - 1 - y), base - W + x, 1, 1);
+    }
+    const hx = ox + bodyLen - 6;
+    for (let y = 0; y <= HEAD_END; y++) for (let x = 0; x < SW; x++) {
+      const ch = SIDE[y][x]; if (!ch || ch === '.') continue;
+      g.fillStyle = PAL[ch]; g.fillRect(hx + x, base - 1 - HEAD_END + y - 1, 1, 1);
     }
     return ol(c);
   }
 
   // 표지판용 작은 점프 그림 : 점프 프레임을 1/2 로 줄임
   SPR.miniJump = function () {
-    const src = buildSide({ bx: -3, by: -1, fx: 3, fy: -4, arm: 1, bob: 0 });
+    const src = buildSide({ bx: -3, by: -2, fx: 3, fy: -3, bob: 0 });
     const sx = OX - 2, sw = 22, sh = 52;
     const out = cv(sw >> 1, sh >> 1), og = g2(out);
     og.imageSmoothingEnabled = false;
@@ -201,12 +226,12 @@
     P.prone = [both(buildProne())];
     const N = { bx: 0, by: 0, fx: 0, fy: 0 };
     P.walk = [
-      Object.assign({}, N, { arm: 0, bob: 0 }),
-      { bx: -2, by: 0, fx: 2, fy: -1, arm: 1, bob: 1 },
-      Object.assign({}, N, { arm: 0, bob: 0 }),
-      { bx: 2, by: -1, fx: -2, fy: 0, arm: -1, bob: 1 },
+      { bx: -3, by: 0, fx: 3, fy: 0, bob: 0 },
+      { bx: 0, by: -2, fx: 0, fy: 0, bob: 1 },
+      { bx: 3, by: 0, fx: -3, fy: 0, bob: 0 },
+      { bx: 0, by: 0, fx: 0, fy: -2, bob: 1 },
     ].map((o) => both(buildSide(o)));
-    P.jump = [both(buildSide({ bx: -3, by: -1, fx: 3, fy: -4, arm: 1, bob: 0 }))];
+    P.jump = [both(buildSide({ bx: -3, by: -2, fx: 3, fy: -3, bob: 0 }))];
     P.climb = [buildBack({ al: 6, ar: 12, ll: -2, lr: 0 }), buildBack({ al: 12, ar: 6, ll: 0, lr: -2 })];
     SPR.playerAnchor = { x: OX + (W >> 1), y: PADY + H };
   };
