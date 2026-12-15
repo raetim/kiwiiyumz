@@ -14,6 +14,10 @@
     w: '#e4e4ea', x: '#96969e', p: '#343436', P: '#222224', q: '#4e4e52', o: '#ececf0',
   };
   const OUT = '#08070a';
+  // 정면 도트처럼 색이 섞이도록 (같은 자리는 항상 같은 색)
+  const hv = (x, y) => ((((x * 73856093) ^ (y * 19349663) ^ (x * y * 83492791)) >>> 0) % 100);
+  const texNavy = (x, y) => { const v = hv(x, y); return v < 48 ? 'N' : v < 96 ? 'n' : 'k'; };
+  const texHair = (x, y) => { const v = hv(x, y); return v < 45 ? 'h' : v < 80 ? 'k' : v < 90 ? 'g' : 'H'; };
   const RAW = [
     '......qpPkPm......',
     '....pqppcccmmg....',
@@ -149,11 +153,13 @@
     // 머리 + 몸통 + 엉덩이 (위쪽은 한 덩어리)
     put(o.free ? SIDE_FREE : SIDE, 0, SW - 1, 0, LEG_A + 1, 0, B, 0, 0, SOX);
     if (o.free) {                                              // 점프 : 손을 주머니에서 빼고 팔을 휘젓기
-      const R = (x, y, w, h, col) => { g.fillStyle = PAL[col]; g.fillRect(x + SOX, y + PADY + B, w, h); };
-      R(12, 17, 8, 5, 'n'); R(12, 17, 8, 1, 'w'); R(12, 21, 8, 1, 'w'); R(12, 18, 8, 1, 'B');
-      R(20, 17, 3, 5, 's'); R(20, 21, 3, 1, 'P');              // 앞으로 뻗은 팔 + 손
-      R(-3, 20, 7, 5, 'N'); R(-3, 20, 7, 1, 'w'); R(-3, 24, 7, 1, 'w');
-      R(-6, 20, 3, 5, 's'); R(-6, 24, 3, 1, 'P');             // 뒤로 젖힌 팔 + 손
+      const P1 = (x, y, ch) => { g.fillStyle = PAL[ch]; g.fillRect(x + SOX, y + PADY + B, 1, 1); };
+      const sleeve = (x0, y0, w, h) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) {
+        const edge = (y === y0 || y === y0 + h - 1);
+        P1(x, y, edge ? (hv(x, y) < 25 ? 'x' : 'w') : texNavy(x, y)); } };
+      const hand = (x0, y0) => { for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) P1(x0 + x, y0 + y, (y === 4 && x !== 1) ? 'P' : 's'); };
+      sleeve(12, 17, 8, 5); hand(20, 17);                      // 앞으로 뻗은 팔 + 손
+      sleeve(-3, 20, 7, 5); hand(-6, 20);                      // 뒤로 젖힌 팔 + 손
     }
     // 다리 : 엉덩이에서 발끝으로 갈수록 휘어지는 두 다리 (뒷다리 -> 앞다리)
     put(ROWS, 2, 8, LEG_A + 2, H - 1, 0, 0, o.bx, o.by, SOX);
@@ -178,10 +184,10 @@
       if (y >= 31 && y <= 32 && x >= 3 && x <= 14) o += (y === 32 && (x === 3 || x === 14)) ? 'x' : 'w';   // 밑단 띠 : 좌우 똑같이
       else if (y >= 6 && y <= 8 && ch !== '.' && 'kPgGp'.includes(ch)) o += 'c';             // 챙 그림자 제거
       else if (y <= 8 && 'woxG'.includes(ch)) o += 'c';
-      else if (y >= 17 && y < HEM_A && x >= 7 && x <= 10 && ch !== '.') o += ((x * 5 + y) % 7 === 0 ? 'N' : 'n');   // 지퍼 선 제거
-      else if (y >= 9 && y <= HEAD_END && x >= 3 && x <= 14 && ch !== '.' && ch !== 'k') o += ((x * 13 + y * 7) % 9 === 0 ? 'H' : 'h');
+      else if (y >= 17 && y < HEM_A && x >= 3 && x <= 14 && ch !== '.') o += texNavy(x, y);   // 지퍼/주머니 없이 정면 후드 질감
+      else if (y >= 9 && y <= HEAD_END && x >= 3 && x <= 14 && ch !== '.') o += texHair(x, y);
       else if (y > HEAD_END && y < HEM_A && (x <= 2 || x >= 15)) o += '.';   // 주머니 팔 제거
-      else if (y > HEAD_END && y < HEM_A && ch !== '.' && !'nNB'.includes(ch)) o += ((x * 5 + y) % 7 === 0 ? 'N' : 'n');
+      else if (y > HEAD_END && y < HEM_A && ch !== '.' && !'nNB'.includes(ch)) o += texNavy(x, y);
       else o += ch;
     }
     return o;
@@ -195,13 +201,14 @@
     ]);
     const g = c.getContext('2d');
     const arm = (x, top, dir) => {
-      const X = x + OX, T = top + PADY, L = 22 - top;
-      g.fillStyle = PAL.n; g.fillRect(X, T, 4, L);
-      g.fillStyle = PAL.w; g.fillRect(X, T + 1, 1, L - 1); g.fillRect(X + 3, T + 1, 1, L - 1);   // 양쪽 모두 흰 줄
-      g.fillStyle = PAL.B; g.fillRect(X + 1, T + 1, 2, 1);
-      g.fillStyle = PAL.n; g.fillRect(dir > 0 ? X + 3 : X - 2, 17 + PADY, 3, 4);   // 어깨 연결
-      g.fillStyle = PAL.s; g.fillRect(X, T - 3, 4, 3);                              // 사다리를 잡은 손
-      g.fillStyle = PAL.P; g.fillRect(X, T - 1, 4, 1);
+      const L = 22 - top;
+      const px = (xx, yy, ch) => { g.fillStyle = PAL[ch]; g.fillRect(xx + OX, yy + PADY, 1, 1); };
+      for (let yy = top; yy < top + L; yy++) for (let xx = x; xx < x + 4; xx++) {
+        const edge = (xx === x || xx === x + 3) && yy > top;
+        px(xx, yy, edge ? (hv(xx, yy) < 22 ? 'x' : 'w') : texNavy(xx, yy));          // 양쪽 흰 줄 + 후드 질감
+      }
+      for (let yy = 17; yy < 21; yy++) for (let k = 0; k < 3; k++) px(dir > 0 ? x + 3 + k : x - 2 + k, yy, texNavy(x + k, yy));
+      for (let k = 0; k < 4; k++) { px(x + k, top - 3, 's'); px(x + k, top - 2, 's'); px(x + k, top - 1, k === 0 || k === 3 ? 'P' : 's'); }
     };
     arm(-1, o.al, 1); arm(15, o.ar, -1);
     return ol(c);
