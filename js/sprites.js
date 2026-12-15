@@ -900,11 +900,11 @@
 
   /* 새똥 / 키위케이크 */
   function poopDrop() {
-    const c = cv(14, 12), g = g2(c);
-    const f = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+    const c = cv(16, 14), g = g2(c);
+    const f = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x + 1, y + 1, w, h); };
     const B = '#8a5a2b';
     f(6, 0, 2, 2, B); f(4, 2, 6, 3, B); f(2, 5, 10, 3, B); f(0, 8, 14, 4, B);
-    return c;
+    return PX.outline(c, '#3a2412');
   }
   function kiwiCake() {
     const c = cv(24, 22), g = g2(c);

@@ -18,7 +18,7 @@
     { name: 'SURF', desc: '', url: 'https://naver.me/FQurgwn1?tc=shared_link', video: '', thumb: 'img/thumb_05.jpg', screen: 'img/thumb_05_s.png' },
   ];
   const T = (window.Tracks = { list: TRACKS, screenImg: [] });
-  TRACKS.forEach((tr, i) => { if (tr.screen) { const im = new Image(); im.src = tr.screen + '?v=83'; T.screenImg[i] = im; } });
+  TRACKS.forEach((tr, i) => { if (tr.screen) { const im = new Image(); im.src = tr.screen + '?v=84'; T.screenImg[i] = im; } });
   let el = null, cur = -1;
 
   function build() {
@@ -63,7 +63,7 @@
       v.appendChild(f);
     } else if (t.thumb) {
       const im = document.createElement('img');
-      im.src = t.thumb + '?v=83'; im.className = 'tw-thumb'; im.alt = t.name;
+      im.src = t.thumb + '?v=84'; im.className = 'tw-thumb'; im.alt = t.name;
       v.appendChild(im);
     } else {
       v.innerHTML = '<div class="tw-nosig"><span>NO SIGNAL</span></div>';
