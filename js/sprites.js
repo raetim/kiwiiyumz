@@ -809,6 +809,43 @@
     SPR.bigKiwi = [0, 1, 2, 3, 4, 5].map(bigKiwiFrame);
   };
 
+
+  /* 펠리컨 : 44x30, 오른쪽을 봄 (날갯짓 2프레임) */
+  function pelicanFrame(up) {
+    const W = 46, H = 32, c = cv(W, H), g = g2(c);
+    const px = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
+    const ell = (cx, cy, rx, ry, x, y) => ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1;
+    const tri = (ax, ay, bx, by, cx, cy, x, y) => {
+      const d = (px1, py1, px2, py2, px3, py3) => (px1 - px3) * (py2 - py3) - (px2 - px3) * (py1 - py3);
+      const d1 = d(x + 0.5, y + 0.5, ax, ay, bx, by), d2 = d(x + 0.5, y + 0.5, bx, by, cx, cy), d3 = d(x + 0.5, y + 0.5, cx, cy, ax, ay);
+      return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+    };
+    const cy0 = up ? 20 : 12; // 몸통 중심
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      // 몸통, 목, 머리
+      if (ell(18, cy0 + 2, 11, 5.5, x, y)) px(x, y, y > cy0 + 4 ? '#d9dad2' : '#f6f6ef');
+      else if (ell(29, cy0 - 3, 3.2, 5, x, y)) px(x, y, '#f6f6ef');
+      else if (ell(32, cy0 - 7, 3.8, 3.4, x, y)) px(x, y, '#fffdf2');
+      else if (tri(8, cy0, 3, cy0 - 1, 8, cy0 + 5, x, y)) px(x, y, '#c9cac2');
+      // 부리 (위쪽 길쭉 + 아래 주머니)
+      else if (y >= cy0 - 8 && y <= cy0 - 7 && x >= 35 && x <= 44) px(x, y, '#f0a030');
+      else if (ell(39, cy0 - 5, 5.6, 2.8, x, y) && y >= cy0 - 6) px(x, y, '#f7c64a');
+    }
+    px(33, cy0 - 8, '#111'); px(34, cy0 - 8, '#111');
+    // 날개
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const inW = up ? tri(11, cy0 + 1, 25, cy0 + 1, 5, 1, x, y) : tri(11, cy0 + 4, 25, cy0 + 4, 5, H - 2, x, y);
+      if (!inW) continue;
+      const tip = up ? y < 8 : y > H - 10;
+      px(x, y, tip ? '#2b2b33' : y % 3 === 0 ? '#d9dad2' : '#eeeee6');
+    }
+    return PX.outline(c, '#2a2a30');
+  }
+  SPR.buildPelican = function () {
+    const mk = (f) => ({ r: f, l: PX.flip(f) });
+    SPR.pelican = [mk(pelicanFrame(true)), mk(pelicanFrame(false))];
+  };
+
   SPR.build = function () {
     SPR.kiwiBase = kiwiBase();
     SPR.kiwiIcon = SPR.kiwiBase;
@@ -821,6 +858,7 @@
     SPR.buildBird();
     SPR.buildBlock();
     SPR.buildHyrax();
+    SPR.buildPelican();
     SPR.buildFood();
     SPR.buildPlayer();
     SPR.signImg = SPR.sign();

@@ -23,8 +23,8 @@
   const STEP = 1000 / 60;
   const KB_T = 52; // 넉백 지속 틱
   const birds = [];
-  const blocks = [], pops = [], foods = [], ghosts = [], streaks = [], puffs = [], hyraxes = [];
-  let hyraxTimer = 900;
+  const blocks = [], pops = [], foods = [], ghosts = [], streaks = [], puffs = [], hyraxes = [], pelicans = [];
+  let hyraxTimer = 900, pelicanTimer = 600;
   let foodTimer = 600, foodMap = '';
   const BIG = 2, FOOD = { parfait: { cost: 30, ticks: 720 }, bingsu: { cost: 50, ticks: 720 }, juice: { cost: 10, ticks: 600 } };
   let blockTimer = 420, blockMap = '';
@@ -53,7 +53,7 @@
   const fx = []; // 스파클
   let hintPipe = null;
 
-  window.__game = { hyraxes, spawnHyrax, setKiwi(n) { kiwiCount = n; }, P, cam, foods, spawnFood, birds, spawnBird, blocks, spawnBlock, get mode() { return mode; }, get kiwi() { return kiwiCount; }, keys };
+  window.__game = { pelicans, spawnPelican, hyraxes, spawnHyrax, setKiwi(n) { kiwiCount = n; }, P, cam, foods, spawnFood, birds, spawnBird, blocks, spawnBlock, get mode() { return mode; }, get kiwi() { return kiwiCount; }, keys };
 
   /* ---------- 리사이즈 : 정수 배율(기기 픽셀 기준)로 꽉 채움 ---------- */
   function resize() {
@@ -288,6 +288,80 @@
           fx.push({ x: h.x, y: h.y - 6, t: 0 }); Snd.stomp();
         } else {
           P.kb = KB_T; P.kbvx = away * 5.6; P.vy = -3.6; P.grounded = false; P.climb = null; P.blink = 100; P.face = -away; Snd.hurt();
+        }
+      }
+    }
+  }
+
+
+  /* ---------- 펠리컨 (메인 맵 하늘, 가끔 키위를 낚아챔) ---------- */
+  function spawnPelican() {
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    pelicans.push({
+      x: dir > 0 ? cam.x - 40 : cam.x + VW + 40,
+      y: Math.max(cam.y + 30, P.y - 58), dir, st: 'fly', t: 0, born: tick, vx: 0, vy: 0,
+      ph: Math.random() * 6, carry: false, target: null, wantDive: Math.random() < 0.7, dived: false,
+    });
+  }
+  function updatePelicans() {
+    if (World.id !== 'main') { pelicans.length = 0; return; }
+    if (--pelicanTimer <= 0) {
+      pelicanTimer = 1500 + Math.floor(Math.random() * 1500);
+      if (!pelicans.length) spawnPelican();
+    }
+    const powered = P.big > 0 || P.fast > 0;
+    const SC = P.big > 0 ? BIG : 1;
+    for (let i = pelicans.length - 1; i >= 0; i--) {
+      const p = pelicans[i];
+      p.t++;
+      if (p.st === 'dead' || p.st === 'blown') {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.28;
+        if (p.t > 140 || p.y > World.H + 60) pelicans.splice(i, 1);
+        continue;
+      }
+      // 키위 낚아채기
+      if (p.st === 'fly' && p.wantDive && !p.dived && p.t > 30) {
+        let best = null, bd = 1e9;
+        for (const k of World.kiwis) {
+          if (k.got) continue;
+          const dx = (k.x - p.x) * p.dir;
+          if (dx < 40 || dx > 260 || k.y < p.y + 20 || k.y > p.y + 190) continue;
+          if (k.y < cam.y || k.y > cam.y + VH || k.x < cam.x - 10 || k.x > cam.x + VW + 10) continue;
+          if (dx < bd) { bd = dx; best = k; }
+        }
+        if (best) { p.st = 'dive'; p.target = best; p.dived = true; }
+      }
+      if (p.st === 'dive') {
+        const k = p.target;
+        if (k.got) { p.st = 'fly'; p.target = null; }
+        else {
+          const dx = k.x - p.x, dy = k.y - 6 - p.y, d = Math.hypot(dx, dy) || 1;
+          p.x += (dx / d) * 2.6; p.y += (dy / d) * 2.6; p.dir = dx >= 0 ? 1 : -1;
+          if (d < 8) { k.got = true; k.at = tick; p.carry = true; p.st = 'fly'; p.target = null; fx.push({ x: k.x, y: k.y, t: 0 }); Snd.pop(); }
+        }
+      } else {
+        p.x += p.dir * 1.25;
+        const want = Math.max(cam.y + 28, Math.min(cam.y + VH - 70, P.y - 58 + Math.sin(p.t / 55 + p.ph) * 16));
+        p.y += (want - p.y) * 0.03;
+      }
+      if ((p.dir > 0 && p.x > cam.x + VW + 120) || (p.dir < 0 && p.x < cam.x - 120) || p.t > 1800) { pelicans.splice(i, 1); continue; }
+      if ((P.blink > 0 && !powered) || p.t < 20) continue;
+      const top = P.y - boxH() * SC;
+      if (Math.abs(p.x - P.x) < 15 + HW * SC && P.y > p.y - 9 && top < p.y + 8) {
+        const away = P.x >= p.x ? 1 : -1;
+        const stomp = P.vy > -0.8 && P.y <= p.y + 5;
+        if (powered) {
+          p.st = 'blown'; p.t = 0; p.vx = (p.x >= P.x ? 1 : -1) * (6 + Math.random() * 2); p.vy = -6;
+          if (p.carry) { p.carry = false; kiwiCount++; pops.push({ x: p.x, y: p.y, vx: 0, vy: -3, t: 0 }); }
+          Snd.stomp();
+        } else if (stomp) {
+          p.st = 'dead'; p.t = 0; p.vx = (Math.random() - 0.5) * 2; p.vy = -2;
+          P.vy = keys.jump ? -5 : -3.8; P.grounded = false; P.coyote = 0;
+          if (p.carry) { p.carry = false; kiwiCount += 2; pops.push({ x: p.x, y: p.y, vx: -1, vy: -3, t: 0 }, { x: p.x, y: p.y, vx: 1, vy: -3.5, t: 0 }); }
+          fx.push({ x: p.x, y: p.y, t: 0 }); Snd.stomp(); Snd.kiwi();
+        } else {
+          P.kb = KB_T; P.kbvx = away * 5.6; P.vy = -3.6; P.grounded = false; P.climb = null; P.blink = 100; P.face = -away;
+          Snd.hurt();
         }
       }
     }
@@ -634,7 +708,7 @@
   function update() {
     tick++;
     if (window.Tracks && Tracks.isOpen()) { /* 작품 창이 열린 동안 정지 */ }
-    else if (mode === 'play') { updatePlayer(); updateBirds(); updateHyrax(); updateBlocks(); updateFood(); }
+    else if (mode === 'play') { updatePlayer(); updateBirds(); updateHyrax(); updatePelicans(); updateBlocks(); updateFood(); }
     else if (mode === 'enter') updateEnter();
     else if (mode === 'wipeIn' || mode === 'wipeOut') updateWipe();
     else if (mode === 'leave') updateLeave();
@@ -754,6 +828,20 @@
         ctx.drawImage(im, Math.round(h.x - im.width / 2 - sx), Math.round(h.y - im.height + 1 - sy));
         if (Math.floor(h.t / 8) % 2 === 0) PX.drawText(ctx, '!', Math.round(h.x - sx), Math.round(h.y - im.height - 16 - sy), { align: 'center', color: '#f42b83', outline: '#fff', size: 12, thr: 100 });
       }
+    }
+    for (const p of pelicans) {
+      if (p.x < sx - 70 || p.x > sx + VW + 70 || p.y < sy - 50 || p.y > sy + VH + 50) continue;
+      const side = p.dir > 0 ? 'r' : 'l';
+      const fr = SPR.pelican[p.st === 'dead' ? 1 : Math.floor(p.t / (p.st === 'dive' ? 4 : 9)) % 2];
+      if (p.st === 'dead' || p.st === 'blown') {
+        const q = Math.floor(p.t / 3) % 4;
+        ctx.save(); ctx.translate(Math.round(p.x - sx), Math.round(p.y - sy)); ctx.rotate((q * Math.PI) / 2);
+        ctx.drawImage(fr[side], -Math.floor(fr[side].width / 2), -Math.floor(fr[side].height / 2)); ctx.restore();
+        continue;
+      }
+      const bob = Math.round(Math.sin(p.t / 9) * 1);
+      ctx.drawImage(fr[side], Math.round(p.x - fr[side].width / 2 - sx), Math.round(p.y - 14 - sy + bob));
+      if (p.carry) ctx.drawImage(SPR.kiwi[0], 0, 0, 18, 18, Math.round(p.x + p.dir * 17 - 6 - sx), Math.round(p.y + 2 - sy + bob), 12, 12);
     }
     for (const b of blocks) {
       const img = b.st === 'hit' ? SPR.qblockHit : SPR.qblockF[[0, 1, 1, 0, 2][Math.floor(tick / 7) % 5]];
