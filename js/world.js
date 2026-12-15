@@ -149,7 +149,7 @@
       L('kiwiiyum', 72, 28, '#ffffff'),
       L('ABOUT', 92, 56, '#24dfd9'),
     ];
-    ABOUT_TEXT.forEach((t, i) => labels.push(L(t, 92, 80 + i * 15, '#e8fffe', { size: 12 })));
+    ABOUT_TEXT.forEach((t, i) => labels.push(L(t, 92, 80 + i * 18, '#e8fffe')));
     maps.about = {
       id: 'about', theme: 'black', accent: PINK, W: 30 * T, H: 18 * T,
       platforms,
