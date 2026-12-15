@@ -304,11 +304,19 @@
   /* ---------- 펠리컨 (메인 맵 하늘, 가끔 키위를 낚아챔) ---------- */
   function spawnPelican() {
     const dir = Math.random() < 0.5 ? 1 : -1;
-    pelicans.push({
+    const np = {
       x: dir > 0 ? cam.x - 40 : cam.x + VW + 40,
-      y: Math.max(cam.y + 30, P.y - 58), dir, st: 'fly', t: 0, born: tick, vx: 0, vy: 0,
+      y: 0, base: 0, dir, st: 'fly', t: 0, born: tick, vx: 0, vy: 0,
       ph: Math.random() * 6, carry: false, target: null, wantDive: Math.random() < 0.7, dived: false,
-    });
+    };
+    initPelican(np);
+    pelicans.push(np);
+  }
+  function initPelican(p) {
+    // 캐릭터를 따라다니지 않도록 생성 시점에 고도를 정해 둠 (3분의 1은 점프로 밟을 수 있는 높이)
+    p.base = Math.random() < 0.35 ? P.y - 58 : cam.y + 30 + Math.random() * VH * 0.5;
+    p.base = Math.max(cam.y + 28, Math.min(cam.y + VH - 70, p.base));
+    p.y = p.base;
   }
   function updatePelicans() {
     if (World.id !== 'main') { pelicans.length = 0; return; }
@@ -348,7 +356,7 @@
         }
       } else {
         p.x += p.dir * 1.25;
-        const want = Math.max(cam.y + 28, Math.min(cam.y + VH - 70, P.y - 58 + Math.sin(p.t / 55 + p.ph) * 16));
+        const want = p.base + Math.sin(p.t / 55 + p.ph) * 16;
         p.y += (want - p.y) * 0.03;
       }
       if ((p.dir > 0 && p.x > cam.x + VW + 120) || (p.dir < 0 && p.x < cam.x - 120) || p.t > 1800) { pelicans.splice(i, 1); continue; }
