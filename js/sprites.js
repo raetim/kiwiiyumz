@@ -672,6 +672,26 @@
     SPR.birdDead = mk(birdFrame(0, true));
   };
 
+
+  /* ? 블록 : 18x18 */
+  function qBlock(state) {
+    const c = cv(18, 18), g = g2(c);
+    const f = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+    const hit = state === 'hit';
+    const O = hit ? '#3a2a22' : '#5a2d0c', B = hit ? '#8a6d58' : '#f4b62a', HI = hit ? '#a78b74' : '#ffe27a', LO = hit ? '#6e533f' : '#c47d10';
+    f(0, 0, 18, 18, O);
+    f(1, 1, 16, 16, B);
+    f(1, 1, 16, 1, HI); f(1, 1, 1, 16, HI);
+    f(1, 16, 16, 1, LO); f(16, 1, 1, 16, LO);
+    for (const [x, y] of [[3, 3], [14, 3], [3, 14], [14, 14]]) f(x, y, 1, 1, O);
+    if (!hit) {
+      const q = ['.###.', '#...#', '....#', '..##.', '..#..', '.....', '..#..'];
+      q.forEach((row, j) => { for (let i = 0; i < 5; i++) if (row[i] === '#') { f(6 + i + 1, 4 + j + 1, 1, 1, LO); f(6 + i, 4 + j, 1, 1, O); } });
+    }
+    return c;
+  }
+  SPR.buildBlock = function () { SPR.qblock = qBlock('idle'); SPR.qblockHit = qBlock('hit'); };
+
   SPR.build = function () {
     SPR.kiwiBase = kiwiBase();
     SPR.kiwiIcon = SPR.kiwiBase;
@@ -682,6 +702,7 @@
     SPR.arrow = SPR.downArrow();
 
     SPR.buildBird();
+    SPR.buildBlock();
     SPR.buildPlayer();
     SPR.signImg = SPR.sign();
   };

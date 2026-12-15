@@ -23,6 +23,8 @@
   const STEP = 1000 / 60;
   const KB_T = 52; // 넉백 지속 틱
   const birds = [];
+  const blocks = [], pops = [];
+  let blockTimer = 420, blockMap = '';
   let birdTimer = 240;
 
   /* ---------- 입력 ---------- */
@@ -48,7 +50,7 @@
   const fx = []; // 스파클
   let hintPipe = null;
 
-  window.__game = { P, cam, birds, spawnBird, get mode() { return mode; }, get kiwi() { return kiwiCount; }, keys };
+  window.__game = { P, cam, birds, spawnBird, blocks, spawnBlock, get mode() { return mode; }, get kiwi() { return kiwiCount; }, keys };
 
   /* ---------- 리사이즈 : 정수 배율(기기 픽셀 기준)로 꽉 채움 ---------- */
   function resize() {
@@ -199,6 +201,59 @@
           Snd.hurt();
         }
       }
+    }
+  }
+
+
+  /* ---------- ? 블록 (어느 맵에서든 랜덤 등장) ---------- */
+  function spawnBlock() {
+    const cands = [];
+    for (const s of supports) {
+      if (s.pipe || s.x2 - s.x1 < 60) continue;
+      const lo = Math.max(s.x1 + 20, cam.x + 20), hi2 = Math.min(s.x2 - 20, cam.x + VW - 20);
+      if (hi2 - lo < 10) continue;
+      if (s.y - 88 < 0 || s.y < cam.y + 40 || s.y > cam.y + VH + 20) continue;
+      cands.push({ s, lo, hi: hi2 });
+    }
+    if (!cands.length) return;
+    const c = cands[Math.floor(Math.random() * cands.length)];
+    const x = c.lo + Math.random() * (c.hi - c.lo);
+    blocks.push({ x, y: c.s.y - 70, st: 'idle', n: 0, t: 0, born: tick, bump: 0, lastTop: 1e9 });
+    fx.push({ x, y: c.s.y - 79, t: 0 });
+  }
+  function updateBlocks() {
+    if (blockMap !== World.id) { blockMap = World.id; blocks.length = 0; pops.length = 0; blockTimer = 300; }
+    if (--blockTimer <= 0) {
+      blockTimer = 600 + Math.floor(Math.random() * 600);
+      if (!blocks.length) spawnBlock();
+    }
+    const top = P.y - boxH();
+    for (let i = blocks.length - 1; i >= 0; i--) {
+      const b = blocks[i];
+      b.t++;
+      if (b.bump > 0) b.bump--;
+      if (b.st === 'idle') {
+        if (tick - b.born > 3000) { blocks.splice(i, 1); continue; }
+        if (!P.climb && P.vy < 0 && Math.abs(b.x - P.x) < 9 + HW - 3 && b.lastTop >= b.y - 0.5 && top < b.y) {
+          b.st = 'hit'; b.bump = 6; b.t = 0;
+          P.y = b.y + boxH(); P.vy = 1.2;
+        }
+        b.lastTop = top;
+      } else {
+        if (b.n < 50) {
+          b.n++; kiwiCount++;
+          pops.push({ x: b.x, y: b.y - 9, vx: (Math.random() - 0.5) * 3, vy: -3 - Math.random() * 2.5, t: 0 });
+          if (b.n % 2 === 1) Snd.kiwi();
+        } else if (b.t > 70) {
+          fx.push({ x: b.x, y: b.y + 9, t: 0 });
+          blocks.splice(i, 1);
+        }
+      }
+    }
+    for (let i = pops.length - 1; i >= 0; i--) {
+      const p = pops[i];
+      p.t++; p.x += p.vx; p.vy += 0.25; p.y += p.vy;
+      if (p.t > 45) pops.splice(i, 1);
     }
   }
 
@@ -420,7 +475,7 @@
   function update() {
     tick++;
     if (window.Tracks && Tracks.isOpen()) { /* 작품 창이 열린 동안 정지 */ }
-    else if (mode === 'play') { updatePlayer(); updateBirds(); }
+    else if (mode === 'play') { updatePlayer(); updateBirds(); updateBlocks(); }
     else if (mode === 'enter') updateEnter();
     else if (mode === 'wipeIn' || mode === 'wipeOut') updateWipe();
     else if (mode === 'leave') updateLeave();
@@ -511,6 +566,12 @@
       const img = b.st === 'dead' ? SPR.birdDead[side] : SPR.bird[Math.floor(b.t / 10) % 2][side];
       ctx.drawImage(img, Math.round(b.x - img.width / 2 - sx), Math.round(b.y - img.height - sy + 1));
     }
+    for (const b of blocks) {
+      const img = b.st === 'hit' ? SPR.qblockHit : SPR.qblock;
+      const bob = b.bump > 0 ? -Math.round(Math.sin((b.bump / 6) * Math.PI) * 5) : 0;
+      ctx.drawImage(img, Math.round(b.x - 9 - sx), Math.round(b.y - 18 - sy + bob));
+    }
+    for (const p of pops) ctx.drawImage(SPR.kiwi[p.t >> 2 & 3], Math.round(p.x - 9 - sx), Math.round(p.y - 9 - sy));
     for (const f of fx) ctx.drawImage(SPR.sparkle[Math.min(3, Math.floor(f.t / 4))], f.x - 12 - sx, f.y - 12 - sy);
 
     // 플레이어 (고해상도 오버레이 캔버스)
