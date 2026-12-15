@@ -216,17 +216,17 @@
 
   // ---------- 엎드리기 (옆모습, 오른쪽을 봄) ----------
   function buildProne() {
-    // 몸통/바지/신발은 정면 도트를 눕혀서, 머리는 옆모습 머리를 들어 올린 모습
+    // 엎드린 모습 : 등을 위로, 척추가 일직선. 머리는 옆모습을 눕혀서 얼굴을 바닥 쪽으로 (목이 꺾이지 않음)
     const [c, g] = newC();
-    const bodyLen = H - 17, ox = 3, base = PADY + H;      // base = 바닥 y
-    for (let y = 17; y < H; y++) for (let x = 0; x < W; x++) {
-      const ch = ROWS[y][x]; if (ch === '.') continue;
-      g.fillStyle = PAL[ch]; g.fillRect(ox + (H - 1 - y), base - W + x, 1, 1);
+    const ox = (CWD - H) >> 1, base = PADY + H;
+    for (let y = 17; y < H; y++) for (let x = 0; x < W; x++) {   // 몸통 + 바지 + 신발 (뒷면 도트를 눕힘)
+      let ch = BACK[y][x]; if (ch === '.') continue;
+      g.fillStyle = PAL[ch]; g.fillRect(ox + (H - 1 - y), base - 16 + x, 1, 1);
     }
-    const hx = ox + bodyLen - 6;
-    for (let y = 0; y <= HEAD_END; y++) for (let x = 0; x < SW; x++) {
+    const HH = HEAD_END + 1;
+    for (let y = 0; y < HH; y++) for (let x = 0; x < SW; x++) {  // 머리 (옆모습을 시계방향으로 눕힘)
       const ch = SIDE[y][x]; if (!ch || ch === '.') continue;
-      g.fillStyle = PAL[ch]; g.fillRect(hx + x, base - 1 - HEAD_END + y - 1, 1, 1);
+      g.fillStyle = PAL[ch]; g.fillRect(ox + (H - 1 - 17) + 1 + (HH - 1 - y), base - SW + x, 1, 1);
     }
     return ol(c);
   }
