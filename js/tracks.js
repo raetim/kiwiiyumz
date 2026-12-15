@@ -12,13 +12,13 @@
 (function () {
   const TRACKS = [
     { name: 'In my zone', desc: '언니 이거 네이버 카페에 있는대로 하면 되나요?', url: 'https://naver.me/GYDKaWSd?tc=shared_link', video: '', thumb: 'img/thumb_01.jpg', screen: 'img/thumb_01_s.png' },
-    { name: '작품 제목 02', desc: '작품 설명을 입력해 주세요.', url: '', video: '' },
-    { name: '작품 제목 03', desc: '작품 설명을 입력해 주세요.', url: '', video: '' },
-    { name: '작품 제목 04', desc: '작품 설명을 입력해 주세요.', url: '', video: '' },
-    { name: '작품 제목 05', desc: '작품 설명을 입력해 주세요.', url: '', video: '' },
+    { name: 'How can I stop now', desc: '이 언니 이젠 설명도 안 적으셨네', url: 'https://naver.me/GWWQE1gg?tc=shared_link', video: '', thumb: 'img/thumb_02.jpg', screen: 'img/thumb_02_s.png' },
+    { name: 'Hello Tomorrow', desc: '', url: 'https://naver.me/5p0zRQlp?tc=shared_link', video: '', thumb: 'img/thumb_03.jpg', screen: 'img/thumb_03_s.png' },
+    { name: 'WHY WAIT', desc: '', url: 'https://naver.me/IFEWsOss?tc=shared_link', video: '', thumb: 'img/thumb_04.jpg', screen: 'img/thumb_04_s.png' },
+    { name: 'SURF', desc: '', url: 'https://naver.me/FQurgwn1?tc=shared_link', video: '', thumb: 'img/thumb_05.jpg', screen: 'img/thumb_05_s.png' },
   ];
   const T = (window.Tracks = { list: TRACKS, screenImg: [] });
-  TRACKS.forEach((tr, i) => { if (tr.screen) { const im = new Image(); im.src = tr.screen + '?v=50'; T.screenImg[i] = im; } });
+  TRACKS.forEach((tr, i) => { if (tr.screen) { const im = new Image(); im.src = tr.screen + '?v=51'; T.screenImg[i] = im; } });
   let el = null, cur = -1;
 
   function build() {
@@ -63,7 +63,7 @@
       v.appendChild(f);
     } else if (t.thumb) {
       const im = document.createElement('img');
-      im.src = t.thumb + '?v=50'; im.className = 'tw-thumb'; im.alt = t.name;
+      im.src = t.thumb + '?v=51'; im.className = 'tw-thumb'; im.alt = t.name;
       v.appendChild(im);
     } else {
       v.innerHTML = '<div class="tw-nosig"><span>NO SIGNAL</span></div>';

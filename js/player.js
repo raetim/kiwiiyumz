@@ -13,7 +13,7 @@
       const im = new Image();
       im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(res); };
       im.onerror = () => res();
-      im.src = 'img/p_' + n + '.png?v=50';
+      im.src = 'img/p_' + n + '.png?v=51';
       IM[n] = im;
     })));
   };
