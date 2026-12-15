@@ -45,7 +45,7 @@
   const P = {
     x: 0, y: 0, vx: 0, vy: 0, face: 1, grounded: false, crouch: false,
     coyote: 0, jbuf: 0, climb: null, climbCd: 0, climbAnim: 0, walkT: 0,
-    safe: { x: 0, y: 0 }, blink: 0, sink: 0, wasGrounded: false, kb: 0, kbvx: 0, big: 0, fast: 0, hijump: 0, slow: 0, toast: 0, toastTxt: '',
+    safe: { x: 0, y: 0 }, blink: 0, sink: 0, wasGrounded: false, kb: 0, kbvx: 0, big: 0, fast: 0, hijump: 0, slow: 0, fastMax: 1, hijumpMax: 1, toast: 0, toastTxt: '',
   };
   let needRelease = false; // 파이프에서 막 나왔을 때 ↓ 를 한 번 떼야 다시 들어감
   let activePipe = null;
@@ -385,7 +385,7 @@
       } else if (tick - d.t0 > 900) { drops.splice(i, 1); continue; }
       if (Math.abs(d.x - P.x) < HW * SC + 9 && P.y > d.y - 16 && P.y - boxH() * SC < d.y + 4 && (d.landed || d.vy > 0)) {
         if (d.kind === 'poop') { P.slow = 360; Snd.deny(); fx.push({ x: d.x, y: d.y - 6, t: 0 }); }
-        else { P.fast = FOOD.juice.ticks * 2; P.hijump = FOOD.parfait.ticks * 2; Snd.power(); fx.push({ x: d.x, y: d.y - 8, t: 0 }); }
+        else { P.fast = P.fastMax = FOOD.juice.ticks * 2; P.hijump = P.hijumpMax = FOOD.parfait.ticks * 2; Snd.power(); fx.push({ x: d.x, y: d.y - 8, t: 0 }); }
         drops.splice(i, 1);
       }
     }
@@ -490,7 +490,7 @@
         const def = FOOD[f.kind];
         if (kiwiCount >= def.cost) {
           kiwiCount -= def.cost;
-          if (f.kind === 'bingsu') P.big = def.ticks; else if (f.kind === 'parfait') P.hijump = def.ticks; else P.fast = def.ticks;
+          if (f.kind === 'bingsu') P.big = def.ticks; else if (f.kind === 'parfait') { P.hijump = P.hijumpMax = def.ticks; } else { P.fast = P.fastMax = def.ticks; }
           fx.push({ x: f.x, y: f.y - 14, t: 0 });
           foods.splice(i, 1);
           Snd.power();
@@ -956,7 +956,7 @@
     PX.drawText(ctx, 'x ' + n, 28, 5, { color: '#ffffff', outline: '#1b0a30', size: 16 });
     // 효과 남은 시간 (글자 없이 막대만)
     let hy = 28;
-    for (const [v, mx2, col] of [[P.big, FOOD.bingsu.ticks, '#f4b6d6'], [P.hijump, FOOD.parfait.ticks, '#ffd84e'], [P.fast, FOOD.juice.ticks * 2, '#9ad44a'], [P.slow, 360, '#8a5a2b']]) {
+    for (const [v, mx2, col] of [[P.big, FOOD.bingsu.ticks, '#f4b6d6'], [P.hijump, P.hijumpMax, '#ffd84e'], [P.fast, P.fastMax, '#9ad44a'], [P.slow, 360, '#8a5a2b']]) {
       if (v <= 0) continue;
       ctx.fillStyle = '#1b0a30'; ctx.fillRect(6, hy, 54, 7);
       ctx.fillStyle = col; ctx.fillRect(7, hy + 1, Math.round(52 * v / mx2), 5);
