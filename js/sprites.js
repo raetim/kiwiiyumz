@@ -473,16 +473,19 @@
     f(0, 0, w + 4, h + 4, 'rgba(8,4,24,0.78)');
     f(0, 0, w + 4, 1, '#24dfd9'); f(0, h + 3, w + 4, 1, '#24dfd9'); f(0, 0, 1, h + 4, '#24dfd9'); f(w + 3, 0, 1, h + 4, '#24dfd9');
     const X = (x) => 2 + Math.round(x * sc), Y = (y) => 2 + Math.round(y * sc);
-    m.ladders.forEach((l) => f(X(l.x), Y(l.top), 1, Math.max(1, Math.round((l.bottom - l.top) * sc)), '#24dfd9'));
-    (m.platformList || []).forEach((p) => f(X(p.x), Y(p.y), Math.max(1, Math.round(p.w * sc)), 1, '#f42b83'));
-    (m.items || []).forEach((it) => f(X(it.x) - 1, Y(it.y) - 3, 3, 3, '#fff27a'));
+    const R = (x, y, ww, hh, cc) => f(X(x), Y(y), Math.max(1, Math.round(ww * sc)), Math.max(1, Math.round(hh * sc)), cc);
+    // 실제 맵 모양을 그대로 축소 : 사다리 -> 발판 -> 파이프 순서
+    m.ladders.forEach((l) => R(l.x - 15, l.top, 30, l.bottom - l.top, '#24dfd9'));
+    (m.platformList || []).forEach((p) => { R(p.x, p.y, p.w, 34, '#f42b83'); R(p.x, p.y, p.w, 12, '#ff9cc8'); });
+    (m.items || []).forEach((it) => { if (it.kind) R(it.x - 24, it.y - 49, 48, 49, '#24dfd9'); else R(it.x - 32, it.y - 57, 64, 50, '#d9d3b8'); });
     m.pipes.forEach((p) => {
-      const px = X(p.x + p.w / 2) - 2, py = Y(p.y - p.h) - 2;
-      f(px, py, 5, 5, '#ffffff'); f(px + 1, py + 1, 3, 3, '#f42b83');
+      R(p.x, p.y - p.h, p.w, p.h, p.color || '#f42b83');
+      R(p.x - 3, p.y - p.h, p.w + 6, 10, '#ffffff');
       const gl = GLY[(p.label || '').charAt(0)];
       if (gl && p.id !== 'exit') {
         g.fillStyle = '#ffffff';
-        for (let r = 0; r < 5; r++) for (let q = 0; q < 3; q++) if (gl[r][q] === 'X') g.fillRect(px + 1 + q, Math.max(0, py - 7) + r, 1, 1);
+        const px = X(p.x + p.w / 2) - 1, py = Math.max(0, Y(p.y - p.h) - 8);
+        for (let r = 0; r < 5; r++) for (let q = 0; q < 3; q++) if (gl[r][q] === 'X') g.fillRect(px + q, py + r, 1, 1);
       }
     });
     c.sc = sc;

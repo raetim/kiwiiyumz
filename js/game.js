@@ -942,7 +942,7 @@
 
   // 미니맵 (오른쪽 아래) : 맵 구조 + 내 위치
   const miniCache = {};
-  const miniTrack = (m) => { if (!miniCache[m.id]) miniCache[m.id] = SPR.minimap(m, 118, 74); return miniCache[m.id]; };
+  const miniTrack = (m) => { if (!miniCache[m.id]) miniCache[m.id] = SPR.minimap(m, 132, 82); return miniCache[m.id]; };
   function drawMinimap() {
     const mp = miniTrack(World);
     const x0 = VW - mp.width - 6, y0 = VH - mp.height - 6;
