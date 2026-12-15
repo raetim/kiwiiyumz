@@ -15,7 +15,7 @@
   };
   const OUT = '#08070a';
   const PRI = 'sHwoBhxGnNmqpcPgk';
-  const ROWS = [
+  const RAW = [
     '.............pp............',
     '........qqpcmPcPPmmG.......',
     '.......mppppmcccmmmPg......',
@@ -89,6 +89,22 @@
     '.....qPgPkgk..xGgPkgpG.....',
     '......GqGpcG...xGqmpg......'
   ];
+  // 원본 가장자리의 흰/회색 번짐 픽셀 정리 (머리는 갈색, 몸은 남색으로)
+  const ROWS = RAW.map((r, y) => {
+    if (y >= 46 && y < 49) return r;
+    let o = '';
+    for (let x = 0; x < r.length; x++) {
+      const ch = r[x];
+      const edge = ch !== '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
+        const rr = RAW[y + dy]; return !rr || !rr[x + dx] || rr[x + dx] === '.';
+      });
+      if (edge && y <= 24 && 'wox GqG'.includes(ch) && ch !== ' ') o += 'h';
+      else if (edge && y > 24 && y < 49 && 'xGq'.includes(ch)) o += 'N';
+      else if (edge && y >= 49 && 'wxGqo'.includes(ch)) o += 'P';
+      else o += ch;
+    }
+    return o;
+  });
   const W = ROWS[0].length, H = ROWS.length, PAD = 2;
   const HEAD_END = 24, ARM_A = 24, ARM_B = 45, LEG_A = 49;
   const MID = 13;
@@ -116,7 +132,7 @@
       let o = '';
       for (let x = 0; x < r.length; x++) {
         const ch = r[x];
-        if (x >= 5 && x <= 21 && 'gGmswxqpcP'.includes(ch)) o += ((x * 7 + y * 3) % 5 === 0 ? 'H' : 'h');
+        if (x >= 5 && x <= 21 && 'gGmswxqpcP'.includes(ch)) o += ((x * 13 + y * 7) % 11 === 0 ? 'H' : 'h');
         else o += ch;
       }
       return o;
