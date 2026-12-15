@@ -144,13 +144,12 @@
     const tx = panel.x, ty = panel.y;
     const L = (text, x, y, color, opt) => Object.assign({ text, x: tx + x, y: ty + y, size: 16, color, align: 'left' }, opt || {});
     const labels = [
-      L('PLAYER PROFILE', panel.w / 2, 3, '#06323a', { align: 'center' }),
+      L('PLAYER PROFILE', panel.w / 2, 4, '#24dfd9', { align: 'center' }),
       L('NAME', 12, 28, '#24dfd9'),
       L('kiwiiyum', 72, 28, '#ffffff'),
-      L('IMAGE', 12, 56, '#24dfd9'),
       L('ABOUT', 92, 56, '#24dfd9'),
     ];
-    ABOUT_TEXT.forEach((t, i) => labels.push(L(t, 92, 78 + i * 20, '#e8fffe')));
+    ABOUT_TEXT.forEach((t, i) => labels.push(L(t, 92, 80 + i * 15, '#e8fffe', { size: 12 })));
     maps.about = {
       id: 'about', theme: 'black', accent: PINK, W: 30 * T, H: 18 * T,
       platforms,
@@ -162,8 +161,38 @@
       profile: { img: 'f0', x: tx + 12 + 32, y: ty + 76 + 40, h: 64 }, // 사진 틀 가운데
     };
   }
+
+  /* =======================================================
+     PORTFOLIO : 연노랑 실내 / 철제 바닥 1층 + 작품별 발판 위 픽셀 모니터
+     - 작품 내용은 js/tracks.js 에서 고칩니다
+     ======================================================= */
+  function definePortfolio() {
+    const kiwis = [];
+    const K = kiwiTools(kiwis);
+    const F = 15;
+    const items = [];
+    const platforms = { G: plat(0, F, 50) };
+    for (let i = 0; i < 5; i++) {
+      const cx = 200 + i * 130;
+      platforms['P' + i] = plat(Math.round((cx - 48) / T), F - 2, 6);
+      items.push({ index: i, x: Math.round((cx - 48) / T) * T + 48, y: (F - 2) * T });
+    }
+    K.line(100, 150, F * T - 24, 2);
+    K.arc(240, 300, F * T - 60, 30, 3);
+    K.arc(370, 430, F * T - 60, 30, 3);
+    K.arc(500, 560, F * T - 60, 30, 3);
+    K.line(740, 780, F * T - 24, 2);
+    maps.portfolio = {
+      id: 'portfolio', theme: 'room', accent: PINK, W: 50 * T, H: 18 * T,
+      platforms, ladders: [],
+      pipes: [pipe('exit', 'EXIT', 2, F, PINK, 'main', 'portfolio')],
+      spawn: { x: 2 * T + 24, y: F * T },
+      sign: null, kiwis, labels: [], decor: false, room: { floorY: F * T },
+      items,
+    };
+  }
   defineAbout();
-  defineSection('portfolio', 'PORTFOLIO', PINK);
+  definePortfolio();
   defineSection('contact', 'CONTACT', PINK);
   defineSection('secret', '? ? ?', PINK);
 
@@ -218,6 +247,7 @@
       });
     }
 
+    if (m.room) SPR.room(bg, W, H, m.room.floorY);
     // 발판
     m.platformList.forEach((p) => bg.drawImage(SPR.platform(p.w / T), p.x, p.y));
     // 사다리
@@ -225,6 +255,9 @@
       const img = SPR.ladder(l.bottom - l.top);
       bg.drawImage(img, Math.round(l.x - (SPR.LADDER_W + 2) / 2), l.top - SPR.LADDER_EXT - 1);
     });
+    if (m.room) {
+      // 실내 배경은 가장 먼저 (발판 아래)
+    }
     // PLAYER PROFILE 창
     if (m.panel) bg.drawImage(SPR.panel(m.panel.w, m.panel.h), m.panel.x, m.panel.y);
     // 튜토리얼 표지판
@@ -239,7 +272,7 @@
   };
 
   /* 현재 맵 전환 : World.xxx 를 그 맵 값으로 교체 */
-  const FIELDS = ['id', 'theme', 'accent', 'W', 'H', 'platforms', 'platformList', 'ladders', 'pipes', 'spawn', 'sign', 'kiwis', 'labels', 'panel', 'profile', 'back', 'front'];
+  const FIELDS = ['id', 'theme', 'accent', 'W', 'H', 'platforms', 'platformList', 'ladders', 'pipes', 'spawn', 'sign', 'kiwis', 'labels', 'panel', 'profile', 'items', 'back', 'front'];
   World.use = function (id) {
     const m = maps[id];
     FIELDS.forEach((f) => { World[f] = m[f]; });

@@ -373,10 +373,8 @@
     f(3, 3, W - 6, 1, T0);
     f(4, 4, W - 8, H - 8, T2);
     f(5, 5, W - 10, H - 10, '#04101a');
-    // 제목줄
-    f(5, 5, W - 10, 18, T1);
-    f(5, 5, W - 10, 1, T0);
-    f(5, 22, W - 10, 1, T2);
+    // 제목 아래 가는 선 (제목 줄 색 칠하기 제거)
+    f(12, 24, W - 24, 1, T2);
     // 이름 아래 구분선 (점선)
     for (let x = 12; x < W - 12; x += 4) f(x, 50, 2, 1, T2);
     // 사진 틀
@@ -385,6 +383,109 @@
     f(15, 79, 58, 74, '#071a26');
     // 모서리 장식
     for (const [x, y] of [[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1]]) g.clearRect(x, y, 1, 1);
+    return c;
+  };
+
+
+  /* =======================================================
+     PORTFOLIO : 픽셀 모니터 / 실내 배경
+     state: 0 = 평소, 1/2 = 선택됨(막대가 움직임)
+     ======================================================= */
+  const monCache = {};
+  SPR.monitor = function (state) {
+    if (monCache[state]) return monCache[state];
+    const c = cv(64, 58), g = g2(c);
+    const f = (x, y, w, h, cc) => { g.fillStyle = cc; g.fillRect(x, y, w, h); };
+    const sel = state > 0;
+    const edge = sel ? '#f42b83' : '#2b2d42';
+    // 받침
+    f(24, 46, 16, 6, '#8d8672'); f(24, 46, 3, 6, '#b3ab93'); f(37, 46, 3, 6, '#6c6652');
+    f(12, 52, 40, 5, '#d9d2bd'); f(12, 52, 40, 1, '#f3eedd'); f(12, 56, 40, 1, '#2b2d42');
+    f(11, 53, 1, 3, '#2b2d42'); f(52, 53, 1, 3, '#2b2d42');
+    // 본체 테두리 (선택되면 색이 바뀜)
+    f(0, 2, 64, 44, edge); f(2, 0, 60, 48, edge);
+    if (sel) { f(2, 2, 60, 1, '#ffd1e6'); }
+    f(3, 3, 58, 42, '#d9d2bd');
+    f(3, 3, 58, 1, '#f3eedd'); f(3, 3, 1, 42, '#f3eedd');
+    f(3, 44, 58, 1, '#aaa28a'); f(60, 3, 1, 42, '#aaa28a');
+    // 화면
+    f(7, 7, 50, 30, '#2b2d42');
+    f(8, 8, 48, 28, sel ? '#0e2a3a' : '#0a1628');
+    for (let y = 9; y < 36; y += 2) f(8, y, 48, 1, sel ? '#12384c' : '#0d1c34');
+    // 막대(이퀄라이저)
+    const H = state === 2 ? [18, 8, 22, 12, 20, 9, 16] : state === 1 ? [10, 20, 9, 22, 13, 19, 11] : [8, 14, 6, 16, 10, 15, 7];
+    H.forEach((h, i) => {
+      const x = 12 + i * 6;
+      f(x, 34 - h, 4, h, sel ? '#24dfd9' : '#1b7c80');
+      f(x, 34 - h, 4, 2, sel ? '#fff27a' : '#2aa3a8');
+    });
+    f(9, 9, 6, 1, sel ? '#8ff7f3' : '#3a6a86'); // 반사
+    // 턱
+    f(8, 40, 22, 2, '#aaa28a'); f(8, 40, 22, 1, '#8d8672');
+    f(48, 40, 3, 3, sel ? '#f42b83' : '#2b2d42'); f(53, 40, 3, 3, '#2b2d42');
+    g.clearRect(0, 2, 1, 1); g.clearRect(63, 2, 1, 1);
+    return (monCache[state] = c);
+  };
+
+  SPR.room = function (g, W, H, floorY) {
+    const f = (x, y, w, h, cc) => { g.fillStyle = cc; g.fillRect(x, y, w, h); };
+    f(0, 0, W, H, '#f6ebb8');
+    for (let x = 0; x < W; x += 32) f(x, 0, 16, H, '#f2e4a6');
+    // 천장
+    f(0, 0, W, 14, '#d9bf70'); f(0, 14, W, 2, '#b99c52'); f(0, 12, W, 2, '#ecd790');
+    // 벽 아랫부분 (판넬)
+    const wy = floorY - 70;
+    f(0, wy, W, floorY - wy, '#e9d48c'); f(0, wy, W, 3, '#c9ae5c'); f(0, wy + 3, W, 1, '#fff2c4');
+    for (let x = 10; x < W; x += 48) { f(x, wy + 12, 36, 46, '#dfc77a'); f(x, wy + 12, 36, 1, '#c9ae5c'); f(x, wy + 12, 1, 46, '#c9ae5c'); f(x + 35, wy + 12, 1, 46, '#f6e6a8'); f(x, wy + 57, 36, 1, '#f6e6a8'); }
+    // 창문
+    for (const wx of [Math.round(W * 0.2), Math.round(W * 0.5), Math.round(W * 0.8)]) {
+      const x = wx - 26, y = 36;
+      f(x - 3, y - 3, 58, 78, '#a8843c'); f(x, y, 52, 72, '#8fd0f2'); f(x, y, 52, 20, '#b8e4fa');
+      f(x + 24, y, 4, 72, '#a8843c'); f(x, y + 34, 52, 4, '#a8843c');
+      f(x + 6, y + 6, 8, 3, '#ffffff'); f(x + 34, y + 44, 10, 3, '#ffffff');
+      f(x - 6, y + 74, 64, 5, '#c9ae5c'); f(x - 6, y + 74, 64, 1, '#f6e6a8');
+    }
+    // 걸린 전등 (모니터 위치마다)
+    for (let x = 200; x < W - 60; x += 130) {
+      f(x - 1, 16, 2, 22, '#6b4b13');
+      f(x - 14, 38, 28, 6, '#d94a3d'); f(x - 10, 34, 20, 4, '#d94a3d'); f(x - 14, 38, 28, 1, '#ff8a7a');
+      f(x - 12, 44, 24, 3, '#fff6c4');
+    }
+    // 바닥 아래
+    f(0, floorY + 22, W, H - floorY - 22, '#8a6a2a');
+    for (let x = 0; x < W; x += 24) f(x, floorY + 22, 1, H - floorY - 22, '#6b4f1a');
+    f(0, floorY + 22, W, 2, '#6b4f1a');
+  };
+
+  /* =======================================================
+     미니맵 (작업 확인용) : 맵 전체를 작게 그린 정적 그림
+     ======================================================= */
+  const GLY = {
+    A: ['.X.', 'X.X', 'XXX', 'X.X', 'X.X'], P: ['XX.', 'X.X', 'XX.', 'X..', 'X..'],
+    C: ['XXX', 'X..', 'X..', 'X..', 'XXX'], '?': ['XX.', '..X', '.X.', '...', '.X.'],
+    M: ['X.X', 'XXX', 'XXX', 'X.X', 'X.X'], T: ['XXX', '.X.', '.X.', '.X.', '.X.'],
+  };
+  SPR.minimap = function (m, maxW, maxH) {
+    const sc = Math.min(maxW / m.W, maxH / m.H);
+    const w = Math.max(8, Math.round(m.W * sc)), h = Math.max(8, Math.round(m.H * sc));
+    const c = cv(w + 4, h + 4), g = g2(c);
+    const f = (x, y, ww, hh, cc) => { g.fillStyle = cc; g.fillRect(x, y, ww, hh); };
+    f(0, 0, w + 4, h + 4, 'rgba(8,4,24,0.78)');
+    f(0, 0, w + 4, 1, '#24dfd9'); f(0, h + 3, w + 4, 1, '#24dfd9'); f(0, 0, 1, h + 4, '#24dfd9'); f(w + 3, 0, 1, h + 4, '#24dfd9');
+    const X = (x) => 2 + Math.round(x * sc), Y = (y) => 2 + Math.round(y * sc);
+    m.ladders.forEach((l) => f(X(l.x), Y(l.top), 1, Math.max(1, Math.round((l.bottom - l.top) * sc)), '#24dfd9'));
+    (m.platformList || []).forEach((p) => f(X(p.x), Y(p.y), Math.max(1, Math.round(p.w * sc)), 1, '#f42b83'));
+    (m.items || []).forEach((it) => f(X(it.x) - 1, Y(it.y) - 3, 3, 3, '#fff27a'));
+    m.pipes.forEach((p) => {
+      const px = X(p.x + p.w / 2) - 2, py = Y(p.y - p.h) - 2;
+      f(px, py, 5, 5, '#ffffff'); f(px + 1, py + 1, 3, 3, '#f42b83');
+      const gl = GLY[(p.label || '').charAt(0)];
+      if (gl && p.id !== 'exit') {
+        g.fillStyle = '#ffffff';
+        for (let r = 0; r < 5; r++) for (let q = 0; q < 3; q++) if (gl[r][q] === 'X') g.fillRect(px + 1 + q, Math.max(0, py - 7) + r, 1, 1);
+      }
+    });
+    c.sc = sc;
     return c;
   };
 

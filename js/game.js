@@ -25,8 +25,9 @@
   /* ---------- 입력 ---------- */
   const keys = { left: false, right: false, up: false, down: false, jump: false };
   window.__keys = keys;
-  const KEYMAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', ' ': 'jump', Spacebar: 'jump' };
-  let prevJump = false;
+  const KEYMAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Enter: 'enter', ' ': 'jump', Spacebar: 'jump' };
+  const latch = { up: false, enter: false };
+  let prevJump = false, prevUp = false, prevEnter = false, selItem = null;
 
   /* ---------- 상태 ---------- */
   let mode = 'play'; // play | enter | wipeIn | wipeOut | leave
@@ -300,9 +301,11 @@
     if (P.sink <= 0) {
       mode = 'play';
       P.crouch = false;
-      P.grounded = true;
-      P.vy = 0;
+      P.grounded = false; // 점프하면서 튀어나옴
+      P.vy = -4.6;
+      P.coyote = 0;
       activePipe = null;
+      Snd.jump();
     }
   }
 
@@ -313,11 +316,13 @@
 
   /* ---------- 키보드 ---------- */
   window.addEventListener('keydown', (e) => {
+    if (window.Tracks && Tracks.isOpen()) return;
     Snd.init();
     if (e.key === 'm' || e.key === 'M') { Snd.toggle(); return; }
     const k = KEYMAP[e.key] || (e.code === 'Space' ? 'jump' : null);
     if (!k) return;
     e.preventDefault();
+    if (k === 'up' || k === 'enter') latch[k] = true;
     keys[k] = true;
   });
   window.addEventListener('keyup', (e) => {
@@ -353,12 +358,20 @@
   /* ---------- 업데이트 ---------- */
   function update() {
     tick++;
-    if (mode === 'play') updatePlayer();
+    if (window.Tracks && Tracks.isOpen()) { /* 작품 창이 열린 동안 정지 */ }
+    else if (mode === 'play') updatePlayer();
     else if (mode === 'enter') updateEnter();
     else if (mode === 'wipeIn' || mode === 'wipeOut') updateWipe();
     else if (mode === 'leave') updateLeave();
     for (let i = fx.length - 1; i >= 0; i--) { fx[i].t++; if (fx[i].t >= 16) fx.splice(i, 1); }
     hintPipe = mode === 'play' ? pipeUnder() : null;
+    // 작품 모니터 선택 / 상호작용
+    selItem = null;
+    if (mode === 'play' && World.items && P.grounded && !(window.Tracks && Tracks.isOpen())) {
+      for (const it of World.items) if (Math.abs(P.x - it.x) <= 40 && Math.abs(P.y - it.y) <= 1) selItem = it;
+      if (selItem && (latch.up || latch.enter)) { Tracks.open(selItem.index); clearKeys(); }
+    }
+    latch.up = false; latch.enter = false;
     updateCamera(false);
   }
 
@@ -382,6 +395,7 @@
   function render() {
     const sx = cam.x, sy = cam.y;
     if (World.theme === 'black') { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, VH); }
+    else if (World.theme === 'room') { ctx.fillStyle = '#f6ebb8'; ctx.fillRect(0, 0, VW, VH); }
     else if (World.theme === 'cave') BG.drawCave(ctx, VW, VH, sx, sy, tick, World.accent);
     else BG.draw(ctx, VW, VH, sx, sy, tick);
     ctx.drawImage(World.back, sx, sy, VW, VH, 0, 0, VW, VH);
@@ -389,6 +403,18 @@
     // 파이프 (평소: 플레이어 뒤)
     const sinking = mode === 'enter' || mode === 'leave' || mode === 'wipeIn' || mode === 'wipeOut';
     World.pipes.forEach((pp) => { if (!(sinking && pp === activePipe)) drawPipe(pp, sx, sy); });
+
+    // 작품 모니터
+    (World.items || []).forEach((it) => {
+      const sel = it === selItem;
+      const st = sel ? 1 + (Math.floor(tick / 10) % 2) : 0;
+      const img = SPR.monitor(st);
+      const mx = Math.round(it.x - 32 - sx), my = Math.round(it.y - 57 - sy);
+      if (mx < -80 || mx > VW + 80) return;
+      ctx.drawImage(img, mx, my);
+      PX.drawText(ctx, 'TRACK ' + String(it.index + 1).padStart(2, '0'), Math.round(it.x - sx), my - 24, { align: 'center', color: sel ? '#f42b83' : '#6b4b13', outline: '#fff6c8', size: 16 });
+      if (sel && Math.floor(tick / 30) % 2 === 0) PX.drawText(ctx, 'PRESS UP', Math.round(it.x - sx), my - 44, { align: 'center', color: '#f42b83', outline: '#fff6c8', size: 16 });
+    });
 
     // 키위
     for (const k of World.kiwis) {
@@ -437,14 +463,14 @@
       const cx = pp.x + pp.w / 2 - sx;
       const top = pp.y - pp.h - sy;
       if (cx < -80 || cx > VW + 80 || top < -60 || top > VH + 20) return;
-      PX.drawText(ctx, pp.label, Math.round(cx), top - 96, { align: 'center', color: '#ffffff', outline: '#3a0a28', size: 16 });
+      if (pp.id !== 'exit') PX.drawText(ctx, pp.label, Math.round(cx), top - 70, { align: 'center', color: '#ffffff', outline: '#3a0a28', size: 16 });
       const bob = Math.floor(tick / 24) % 2 ? 3 : 0;
       if (pp !== hintPipe) ctx.drawImage(SPR.arrow, Math.round(cx) - 5, top - 14 + bob);
     });
     if (hintPipe) {
       const cx = hintPipe.x + hintPipe.w / 2 - sx;
       const top = hintPipe.y - hintPipe.h - sy;
-      if (Math.floor(tick / 30) % 2 === 0) PX.drawText(ctx, 'PRESS DOWN', Math.round(cx), top - 118, { align: 'center', color: '#fff27a', outline: '#3a0a28', size: 16 });
+      if (Math.floor(tick / 30) % 2 === 0) PX.drawText(ctx, 'PRESS DOWN', Math.round(cx), top - (hintPipe.id === 'exit' ? 70 : 90), { align: 'center', color: '#fff27a', outline: '#3a0a28', size: 16 });
     }
 
     drawHUD();
@@ -460,6 +486,26 @@
     const mx = VW - sp.width - 8, my = 8;
     ctx.drawImage(sp, mx, my);
     muteRect = { x: mx - 3, y: my - 3, w: sp.width + 6, h: sp.height + 6 };
+    drawMinimap();
+  }
+
+  // 미니맵 (오른쪽 아래) : 맵 구조 + 내 위치
+  const miniCache = {};
+  const miniTrack = (m) => { if (!miniCache[m.id]) miniCache[m.id] = SPR.minimap(m, 118, 74); return miniCache[m.id]; };
+  function drawMinimap() {
+    const mp = miniTrack(World);
+    const x0 = VW - mp.width - 6, y0 = VH - mp.height - 6;
+    ctx.drawImage(mp, x0, y0);
+    const sc = mp.sc;
+    // 지금 보이는 화면 범위
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1;
+    const vx = x0 + 2 + Math.round(cam.x * sc), vy = y0 + 2 + Math.round(cam.y * sc);
+    ctx.strokeRect(vx + 0.5, vy + 0.5, Math.min(Math.round(VW * sc), mp.width - 4), Math.min(Math.round(VH * sc), mp.height - 4));
+    // 내 위치 (깜빡임)
+    if (Math.floor(tick / 15) % 2 === 0) {
+      ctx.fillStyle = '#fff27a';
+      ctx.fillRect(x0 + 2 + Math.round(P.x * sc) - 1, y0 + 2 + Math.round((P.y - 20) * sc) - 1, 3, 3);
+    }
   }
 
   // 모자이크 와이프 (블록 단위로 뚝뚝 끊기게)
