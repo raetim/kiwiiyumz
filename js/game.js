@@ -15,9 +15,9 @@
   const JUMP_V = 5.0;
   const MAXFALL = 7;
   const CLIMB = 1.2;
-  const HW = 8; // 히트박스 반폭
-  const HSTAND = 60, HCROUCH = 40;
-  const SINK = 58;
+  const HW = 6; // 히트박스 반폭
+  const HSTAND = 40, HCROUCH = 16;
+  const SINK = 38;
   const KIWI_RESPAWN = 60 * 25; // 키위가 다시 생기는 시간 (25초) // 파이프로 가라앉는 깊이
   const STEP = 1000 / 60;
 
@@ -361,10 +361,10 @@
   function playerFrame() {
     const A = SPR.player;
     const side = P.face > 0 ? 'r' : 'l';
-    if (mode === 'enter' || mode === 'leave' || mode === 'wipeIn' || mode === 'wipeOut') return A.crouch[0];
+    if (mode === 'enter' || mode === 'leave' || mode === 'wipeIn' || mode === 'wipeOut') return A.idle[0];
     if (P.climb) return A.climb[Math.floor(P.climbAnim / 8) % 2];
     if (!P.grounded) return A.jump[0][side];
-    if (P.crouch) return A.crouch[0];
+    if (P.crouch) return A.prone[0][side];
     if (P.vx !== 0) return A.walk[Math.floor(P.walkT / 7) % 4][side];
     return A.idle[Math.floor(tick / 30) % 2];
   }

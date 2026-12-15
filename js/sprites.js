@@ -412,7 +412,7 @@
 
     // ---- 오른쪽 : 작은 점프 그림 + SPACE (가운데 x = 91)
     const jp = SPR.miniJump();
-    g.drawImage(jp, 91 - Math.floor(jp.width / 2), 9);
+    g.drawImage(jp, 91 - Math.floor(jp.width / 2), 16);
     const sw = 42, sx = 91 - sw / 2, sy = 49;
     keycap(g, sx, sy, sw, 14);
     microText(g, 'SPACE', 91 - Math.floor(microW('SPACE') / 2), sy + 4, '#2b2d42');
