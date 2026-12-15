@@ -9,7 +9,7 @@
    ========================================================= */
 (function () {
   const TRACKS = [
-    { name: '작품 제목 01', desc: '작품 설명을 입력해 주세요.', url: '', video: '' },
+    { name: 'In my zone', desc: '언니 이거 네이버 카페에 있는대로 하면 되나요?', url: 'https://naver.me/GYDKaWSd?tc=shared_link', video: '' },
     { name: '작품 제목 02', desc: '작품 설명을 입력해 주세요.', url: '', video: '' },
     { name: '작품 제목 03', desc: '작품 설명을 입력해 주세요.', url: '', video: '' },
     { name: '작품 제목 04', desc: '작품 설명을 입력해 주세요.', url: '', video: '' },
@@ -29,8 +29,8 @@
       '<div class="tw-screen"><div class="tw-video"></div></div>' +
       '<div class="tw-info"><div class="tw-name"></div><div class="tw-desc"></div></div>' +
       '</div>' +
-      '<div class="tw-btns"><button class="tw-link" type="button">LINK</button><button class="tw-close" type="button">CLOSE</button></div>' +
-      '<div class="tw-help">ENTER : LINK &nbsp; / &nbsp; ESC : CLOSE</div>' +
+      '<div class="tw-btns"><button class="tw-link" type="button">GO TO MUSIC</button><button class="tw-close" type="button">CLOSE</button></div>' +
+      '<div class="tw-help">ENTER : GO TO MUSIC &nbsp; / &nbsp; ESC : CLOSE</div>' +
       '</div>';
     document.body.appendChild(el);
     el.querySelector('.tw-x').onclick = T.close;
@@ -63,7 +63,7 @@
     }
     const lk = el.querySelector('.tw-link');
     lk.disabled = !t.url;
-    lk.textContent = t.url ? 'LINK >' : 'LINK (COMING SOON)';
+    lk.textContent = 'GO TO MUSIC';
     el.hidden = false;
   };
   T.close = () => {
