@@ -22,6 +22,7 @@
   const KIWI_RESPAWN = 60 * 25; // 키위가 다시 생기는 시간 (25초) // 파이프로 가라앉는 깊이
   const STEP = 1000 / 60;
   const KB_T = 52; // 넉백 지속 틱
+  let aboutScroll = 0, aboutId = null;
   const birds = [];
   const blocks = [], pops = [], foods = [], ghosts = [], streaks = [], puffs = [], hyraxes = [], pelicans = [], drops = [];
   let hyraxTimer = 900, pelicanTimer = 600;
@@ -411,7 +412,7 @@
     if (blockMap !== World.id) { blockMap = World.id; blocks.length = 0; pops.length = 0; blockTimer = 300; }
     if (--blockTimer <= 0) {
       blockTimer = 600 + Math.floor(Math.random() * 600);
-      if (!blocks.length) spawnBlock();
+      if (!blocks.length && World.id !== 'about') spawnBlock();
     }
     const top = P.y - boxH();
     for (let i = blocks.length - 1; i >= 0; i--) {
@@ -479,7 +480,7 @@
     if (P.toast > 0) P.toast--;
     if (--foodTimer <= 0) {
       foodTimer = 900 + Math.floor(Math.random() * 600);
-      if (!foods.length) spawnFood();
+      if (!foods.length && World.id !== 'about') spawnFood();
     }
     const SC = P.big > 0 ? BIG : 1;
     for (let i = foods.length - 1; i >= 0; i--) {
@@ -689,6 +690,13 @@
   }
 
   /* ---------- 키보드 ---------- */
+  window.addEventListener('wheel', (e) => { if (World.bodyH) aboutScroll += e.deltaY * 0.12; }, { passive: true });
+  let tY = null;
+  window.addEventListener('touchstart', (e) => { tY = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+  window.addEventListener('touchmove', (e) => {
+    if (tY === null || !World.bodyH) return;
+    const y = e.touches[0].clientY; aboutScroll -= (y - tY) / Math.max(1, SDEV); tY = y;
+  }, { passive: true });
   window.addEventListener('keydown', (e) => {
     if (window.Tracks && Tracks.isOpen()) return;
     Snd.init();
@@ -929,7 +937,30 @@
     ctx.drawImage(World.front, sx, sy, VW, VH, 0, 0, VW, VH);
 
     // 맵 글자 (섹션 맵)
-    (World.labels || []).forEach((l) => { if (l.blink && Math.floor(tick / 40) % 2) return; PX.drawText(ctx, l.text, Math.round(l.x - sx), Math.round(l.y - sy), { align: l.align || 'center', color: l.color, outline: l.outline, size: l.size, thr: l.thr }); });
+    const bodyClip = World.panel && World.bodyH;
+    if (World.id !== aboutId) { aboutId = World.id; aboutScroll = 0; }
+    (World.labels || []).forEach((l) => {
+      if (l.blink && Math.floor(tick / 40) % 2) return;
+      if (l.body) return;
+      PX.drawText(ctx, l.text, Math.round(l.x - sx), Math.round(l.y - sy), { align: l.align || 'center', color: l.color, outline: l.outline, size: l.size, thr: l.thr });
+    });
+    if (bodyClip) {
+      const pn = World.panel, vh = pn.h - World.bodyTop - 8;
+      const maxS = Math.max(0, World.bodyH - vh);
+      aboutScroll = Math.max(0, Math.min(maxS, aboutScroll));
+      const sc = Math.round(aboutScroll);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(Math.round(pn.x - sx) + 4, Math.round(pn.y - sy) + World.bodyTop - 2, pn.w - 8, vh + 2);
+      ctx.clip();
+      World.labels.forEach((l) => { if (l.body) PX.drawText(ctx, l.text, Math.round(l.x - sx), Math.round(l.y - sy) - sc, { align: l.align || 'center', color: l.color, outline: l.outline, size: l.size, thr: l.thr }); });
+      ctx.restore();
+      if (maxS > 0) {
+        const bx = Math.round(pn.x - sx) + pn.w - 5, by0 = Math.round(pn.y - sy) + World.bodyTop, th = Math.max(8, Math.round(vh * vh / World.bodyH));
+        ctx.fillStyle = '#0d3a44'; ctx.fillRect(bx, by0, 2, vh);
+        ctx.fillStyle = '#24dfd9'; ctx.fillRect(bx, by0 + Math.round((vh - th) * aboutScroll / maxS), 2, th);
+      }
+    }
 
     // 파이프 라벨
     World.pipes.forEach((pp) => {
@@ -972,6 +1003,7 @@
 
   // 미니맵 (오른쪽 아래) : 맵 구조 + 내 위치
   const miniCache = {};
+
   const miniTrack = (m) => { if (!miniCache[m.id]) miniCache[m.id] = SPR.minimap(m, 132, 82); return miniCache[m.id]; };
   function drawMinimap() {
     if (World.id === "about") return;

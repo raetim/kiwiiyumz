@@ -161,16 +161,19 @@
     const L = (text, x, y, color, opt) => Object.assign({ text, x: tx + x, y: ty + y, size: 16, color, align: 'left' }, opt || {});
     const labels = [
       L('PLAYER PROFILE', panel.w / 2, 4, '#24dfd9', { align: 'center' }),
-      L('NAME', 68, 28, '#24dfd9'),
-      L('kiwiiyum', 116, 28, '#ffffff'),
-      L(ABOUT_HEAD[0], 68, 46, '#8ff7f3'),
-      L(ABOUT_HEAD[1], 68, 62, '#8ff7f3'),
+      L('NAME', 68, 36, '#24dfd9'),
+      L('kiwiiyum', 116, 36, '#ffffff'),
     ];
-    let by = 86;
+    const BODY0 = 86;
+    let by = BODY0 + 2;
+    const B = (text, x, y, color, opt) => Object.assign(L(text, x, y, color, opt), { body: true });
+    ABOUT_HEAD.forEach((h) => { labels.push(B(h, 12, by, '#8ff7f3')); by += 17; });
+    by += 5;
     ABOUT_PARAS.forEach((p) => {
-      wrapText(p, panel.w - 24).forEach((ln) => { labels.push(L(ln, 12, by, '#e8fffe', { size: 12, thr: 100 })); by += 13; });
+      wrapText(p, panel.w - 24).forEach((ln) => { labels.push(B(ln, 12, by, '#e8fffe', { size: 12, thr: 100 })); by += 13; });
       by += 5;
     });
+    const bodyH = by - BODY0;
     maps.about = {
       id: 'about', theme: 'black', accent: PINK, W: 30 * T, H: 18 * T,
       platforms,
@@ -178,7 +181,7 @@
       pipes: [pipe('exit', 'EXIT', 2, F1, PINK, 'main', 'about')],
       spawn: { x: 2 * T + 24, y: F1 * T },
       sign: null, kiwis, labels, decor: false,
-      panel,
+      panel, bodyTop: BODY0, bodyH,
       profile: { img: 'f0', x: tx + 12 + 24, y: ty + 28 + 24, h: 40 }, // 사진 틀 가운데
     };
   }
@@ -341,7 +344,7 @@
   };
 
   /* 현재 맵 전환 : World.xxx 를 그 맵 값으로 교체 */
-  const FIELDS = ['id', 'theme', 'accent', 'W', 'H', 'platforms', 'platformList', 'ladders', 'pipes', 'spawn', 'sign', 'kiwis', 'labels', 'panel', 'comm', 'profile', 'items', 'back', 'front'];
+  const FIELDS = ['id', 'theme', 'accent', 'W', 'H', 'platforms', 'platformList', 'ladders', 'pipes', 'spawn', 'sign', 'kiwis', 'labels', 'panel', 'bodyTop', 'bodyH', 'comm', 'profile', 'items', 'back', 'front'];
   World.use = function (id) {
     const m = maps[id];
     FIELDS.forEach((f) => { World[f] = m[f]; });
