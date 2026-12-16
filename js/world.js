@@ -167,7 +167,7 @@
     const BODY0 = 86;
     let by = BODY0 + 2;
     const B = (text, x, y, color, opt) => Object.assign(L(text, x, y, color, opt), { body: true });
-    ABOUT_HEAD.forEach((h) => { labels.push(B(h, 12, by, '#8ff7f3')); by += 17; });
+    ABOUT_HEAD.forEach((h) => { labels.push(B(h, 12, by, '#ffffff')); by += 17; });
     by += 5;
     ABOUT_PARAS.forEach((p) => {
       wrapText(p, panel.w - 24).forEach((ln) => { labels.push(B(ln, 12, by, '#e8fffe', { size: 12, thr: 100 })); by += 13; });
